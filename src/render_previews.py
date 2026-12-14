@@ -42,7 +42,7 @@ def main(renderer):
         dict(out=str(img / "assembly.png"), width=1400, height=1050, parts=P(allp),
              eye=[xc - 260, -300, zc + 190], target=[xc - 5, -5, zc - 15], fov=30),
         dict(out=str(img / "rollers_nip.png"), width=1400, height=1050,
-             parts=P(["male", "female", "web", "labels", "rod_lower", "rod_upper", "bearings"]),
+             parts=P(["male", "female", "web", "labels", "pin_male", "pin_fem_l", "pin_fem_r", "crank", "handle"]),
              eye=[xc + 120, -150, zc + 60], target=[xc, 0, zc], fov=28),
         dict(out=str(img / "gears_timing_marks.png"), width=1000, height=1000,
              parts=P(["male", "female", "web", "labels"]),

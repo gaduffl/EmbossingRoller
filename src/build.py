@@ -1,4 +1,7 @@
-"""Parametric rotary embossing tool for round gold labels on a roll.
+"""Snap-together rotary embossing tool for round gold labels on a roll.
+
+No hardware: printed pivot pins and bushings, printed pressure screws and a
+crank that snaps into the logo roller.
 
 Run:  python3 build.py            -> writes STL files to ../stl
       python3 build.py --no-text  -> logo without the two text lines
@@ -39,19 +42,40 @@ RELIEF_TAPER = 0.12       # male relief is this much wider at its base (draft)
 FEMALE_CLEARANCE = 0.05   # extra gap around the relief in the female, on top of web thickness
 FEMALE_EXTRA_DEPTH = 0.20 # female recess is this much deeper than the relief
 
-# ---------------------------------------------------------------- mechanics
-FACE_LENGTH = 58.0        # working face of each roller (web 54 + 2 x 2)
+# ---------------------------------------------------------------- rollers & gears
+FACE_LENGTH = 60.0        # working face of each roller
+FACE_CENTER = FACE_LENGTH - 2.0 - WEB_WIDTH / 2   # web/logo centre (roller-local x); web ends 2 mm before the gear
 NECK_LENGTH = 2.0
 GEAR_WIDTH = 8.0
 GEAR_TEETH = 24
 GEAR_BACKLASH = 0.25
-ROD_HOLE = 8.4            # M8 threaded rod
-NUT_AF = 13.3             # M8 nut across flats (+clearance)
-NUT_DEPTH = 7.0
-BEARING_D = 22.2          # 608 bearing pocket
-BEARING_W = 7.2
-END_GAP = 8.0             # space between roller end and wall
-WALL = 12.0               # wall thickness
+
+# ---------------------------------------------------------------- printed pins, bushings, snaps
+PIN_D = 12.0              # pivot pin / crank journal
+BORE_D = 12.35            # running clearance for PIN_D (roller bores, crank bushing)
+KEY_FLAT = 5.4            # D-flat of the pin's key section (distance from axis)
+KEY_HOLE_R = 6.06         # D-hole the key section is pushed into (snug)
+KEY_HOLE_FLAT = 5.46
+PIN_HEAD = (9.0, 2.5)     # head radius, thickness
+BORE_DEPTH = 21.0         # depth of the pivot-pin bore in the male roller
+SNAP_SLIT = 1.6           # slit width of the split snap ends
+PIN_LUG_R = 6.55          # lug radius on the pivot pins (bore radius 6.175)
+PIN_GROOVE = (15.0, 19.0) # groove for the pin lugs, measured from the roller end
+PIN_GROOVE_R = 6.9
+HEX_AF = 10.0             # crank coupling
+HEX_CLEAR = 0.15
+HEX_DEPTH = 16.5
+HEX_LUG_R = 5.55          # lug radius on the crank's hex (socket flats at 5.07)
+HEX_GROOVE = (12.4, 15.6) # groove for the crank lugs, from the roller's left end
+HEX_GROOVE_R = 6.3
+THREAD_D = 12.0           # pressure screw: rounded thread, printed
+THREAD_PITCH = 3.0
+THREAD_DEPTH = 1.2
+THREAD_CLEAR = 0.25
+
+# ---------------------------------------------------------------- frame
+END_GAP = 0.5             # roller end to wall / bearing block
+WALL = 12.0               # wall thickness (= bearing block thickness)
 BASE_T = 6.0              # base plate thickness
 Z_LOWER = 65.0            # height of the lower (male) roller axis (crank clearance)
 CRANK_RADIUS = 35.0
@@ -64,7 +88,6 @@ R_BASE = R_EFF - WEB_THICKNESS / 2      # male base surface = female surface
 CENTER_DIST = 2 * R_EFF
 GEAR_MODULE = CENTER_DIST / GEAR_TEETH
 ROLLER_LEN = FACE_LENGTH + NECK_LENGTH + GEAR_WIDTH
-FACE_CENTER = FACE_LENGTH / 2           # logo centre along the roller (roller-local x)
 NECK_R = CENTER_DIST - (R_EFF + GEAR_MODULE) - 0.6
 Z_UPPER = Z_LOWER + CENTER_DIST
 INNER_W = ROLLER_LEN + 2 * END_GAP      # between the walls
@@ -173,8 +196,11 @@ def male_roller(include_text=True):
     relief = union([relief, relief.rotate((180, 0, 0))])
 
     m = union([body, neck, gear, relief])
-    cut = [cyl_x(ROD_HOLE / 2, -1, ROLLER_LEN + 1, 64),
-           hex_prism_x(NUT_AF, -1, NUT_DEPTH),
+    cut = [cyl_x(4.0, -1, ROLLER_LEN + 1, 48),                        # lightening / air
+           hex_prism_x(HEX_AF + HEX_CLEAR, -1, HEX_DEPTH),             # crank socket
+           cyl_x(HEX_GROOVE_R, HEX_GROOVE[0], HEX_GROOVE[1], 48),     # snap groove for the crank
+           cyl_x(BORE_D / 2, ROLLER_LEN - BORE_DEPTH, ROLLER_LEN + 1, 96),   # pivot pin bore
+           cyl_x(PIN_GROOVE_R, ROLLER_LEN - PIN_GROOVE[1], ROLLER_LEN - PIN_GROOVE[0], 96),
            tri_dimple(ROLLER_LEN, R_EFF - GEAR_MODULE * 1.25 - 0.5, +1),
            seam_groove()]
     return Manifold.batch_boolean([m] + cut, OpType.Subtract)
@@ -197,16 +223,77 @@ def female_roller(include_text=True):
     gear = gear_x(180.0 / GEAR_TEETH, FACE_LENGTH + NECK_LENGTH, ROLLER_LEN)
     m = union([body, neck, gear])
     cut = [recess,
-           cyl_x(5.0, -1, ROLLER_LEN + 1, 64),
-           cyl_x(BEARING_D / 2, -1, BEARING_W, 128),
-           cyl_x(BEARING_D / 2, ROLLER_LEN - BEARING_W, ROLLER_LEN + 1, 128),
+           cyl_x(BORE_D / 2, -1, ROLLER_LEN + 1, 96),                   # runs on two pivot pins
+           cyl_x(PIN_GROOVE_R, PIN_GROOVE[0], PIN_GROOVE[1], 96),
+           cyl_x(PIN_GROOVE_R, ROLLER_LEN - PIN_GROOVE[1], ROLLER_LEN - PIN_GROOVE[0], 96),
            tri_dimple(ROLLER_LEN, -(R_EFF - GEAR_MODULE * 1.25 - 0.5), -1, size=3.2),
            seam_groove()]
     return Manifold.batch_boolean([m] + cut, OpType.Subtract)
 
 
-# ============================================================ frame & small parts
-WIN_Y = 8.2               # half width of the slot for the upper bearing blocks
+# ============================================================ small helpers (Z-axis parts)
+def zcyl(r, z0, z1, seg=96):
+    return Manifold.cylinder(z1 - z0, r, quality=seg).translate((0, 0, z0))
+
+
+def revolve_z(profile):
+    """profile: list of (r, z) points (CCW in the r-z plane) -> solid around Z."""
+    poly = Polygon(profile)
+    if not poly.exterior.is_ccw:
+        poly = Polygon(profile[::-1])
+    cs = CrossSection([np.asarray(poly.exterior.coords)[:-1]])
+    return Manifold.revolve(cs, 96)
+
+
+def z_to_x(m):
+    """Map a part built along +Z onto +X (rotation, keeps handedness)."""
+    return m.transform(np.array([[0, 0, 1, 0], [0, 1, 0, 0], [-1, 0, 0, 0]], dtype=float))
+
+
+def groove_x(r_in, r_out, d0, d1, from_left=True):
+    """Ring groove in a bore with 45 deg flanks (prints without support in either
+    direction). d0 < d1 are depths from the roller end; from_left selects the end."""
+    h = r_out - r_in
+    prof = [(r_in - 0.3, d0), (r_in, d0), (r_out, d0 + h), (r_out, d1 - h), (r_in, d1), (r_in - 0.3, d1)]
+    g = revolve_z(prof)          # along +Z, z = depth
+    g = z_to_x(g)                # depth along +X
+    return g if from_left else g.mirror((1, 0, 0)).translate((ROLLER_LEN, 0, 0))
+
+
+def thread_solid(r_major, z0, z1, clearance=0.0):
+    """Rounded single-start thread: twisted extrusion of an off-centre circle."""
+    e = THREAD_DEPTH / 2
+    rc = r_major - e + clearance
+    h = z1 - z0
+    cs = CrossSection.circle(rc, 64).translate((e, 0))
+    turns = h / THREAD_PITCH
+    return Manifold.extrude(cs, h, n_divisions=int(turns * 48), twist_degrees=-360.0 * turns).translate((0, 0, z0))
+
+
+def d_section(r, flat, z0, z1, seg=96):
+    """Cylinder with a flat at x = +flat."""
+    return zcyl(r, z0, z1, seg) ^ box(-r - 1, flat, -r - 1, r + 1, z0 - 1, z1 + 1)
+
+
+def snap_lugs(r_shaft, r_lug, z_catch, z_tip, slit, lug_axis="y", lug_width=3.0):
+    """Lugs for a split snap end.  The 45 deg catch face (towards -z) grips the
+    45 deg flank of a groove; the lead-in ramps back to the shaft at the tip side.
+    Returns (lugs, slit_cutter)."""
+    dr = r_lug - r_shaft
+    prof = [(0, z_catch - dr), (r_shaft, z_catch - dr), (r_lug, z_catch), (r_lug, z_catch + 0.3),
+            (r_shaft, z_catch + 0.3 + 2 * dr), (0, z_catch + 0.3 + 2 * dr)]
+    ring = revolve_z(prof)
+    if lug_axis == "y":
+        lugs = ring ^ box(-lug_width / 2, lug_width / 2, -r_lug - 1, r_lug + 1, z_catch - 5, z_catch + 5)
+        cut = box(-r_lug - 2, r_lug + 2, -slit / 2, slit / 2, z_tip - 11.0, z_tip + 1)
+    else:
+        lugs = ring ^ box(-r_lug - 1, r_lug + 1, -lug_width / 2, lug_width / 2, z_catch - 5, z_catch + 5)
+        cut = box(-slit / 2, slit / 2, -r_lug - 2, r_lug + 2, z_tip - 11.0, z_tip + 1)
+    return lugs, cut
+
+
+# ============================================================ frame
+WIN_Y = 8.2               # half width of the windows for the upper bearing blocks
 BLOCK_H = 18.0
 WIN_Z0 = Z_UPPER - BLOCK_H / 2 - 3.0
 WIN_Z1 = Z_UPPER + BLOCK_H / 2 + 1.5   # max lift 1.5 mm: gears stay engaged
@@ -214,54 +301,65 @@ WALL_TOP = WIN_Z1 + 10.0
 WALL_Y = 22.0
 BASE_Y0, BASE_Y1 = -62.0, 40.0
 GUIDE_Y0, GUIDE_Y1 = -58.0, -20.0
+GUIDE_X0, GUIDE_X1 = 0.3, INNER_W - 0.3
 WEB_Z = Z_LOWER + R_BASE                # underside of the web at the nip
 X_WEB = X0 + FACE_CENTER                # web centre in frame coordinates
+PIN_KEY_LEN = WALL                      # key section of a pivot pin = wall / block thickness
+PIN_JOURNAL = PIN_GROOVE[1] - 0.4       # journal length inside the roller
+PIN_LEN = PIN_HEAD[1] + PIN_KEY_LEN + END_GAP + PIN_JOURNAL
+SCREW_LEN = 16.0
+
+
+def teardrop_x(r, x0, x1, z, roof=1.12):
+    """Horizontal hole along X with a short flat roof so it prints without support."""
+    c = cyl_x(r, x0, x1, 96)
+    h = r * roof
+    w = r * math.sqrt(2) - (h - r)   # 45 deg roof, cut flat at h
+    tri = np.array([[-r / math.sqrt(2), r / math.sqrt(2)], [r / math.sqrt(2), r / math.sqrt(2)],
+                    [max(w, 0.8) / 2, h], [-max(w, 0.8) / 2, h]])
+    roofm = Manifold.extrude(CrossSection([tri]), x1 - x0)
+    roofm = roofm.transform(np.array([[0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0]], dtype=float))  # (a,b,w)->(w,a,b)
+    return union([c, roofm.translate((x0, 0, 0))]).translate((0, 0, z))
+
+
+def d_hole_x(r, flat, x0, x1, z, flat_up=True):
+    c = cyl_x(r, x0, x1, 96)
+    if flat_up:
+        c = c ^ box(x0 - 1, x1 + 1, -r - 1, r + 1, -r - 1, flat)
+    else:
+        c = c ^ box(x0 - 1, x1 + 1, -r - 1, r + 1, -flat, r + 1)
+    return c.translate((0, 0, z))
 
 
 def frame():
     parts = [box(-WALL, INNER_W + WALL, BASE_Y0, BASE_Y1, 0, BASE_T)]
     for x0 in (-WALL, INNER_W):
         parts.append(box(x0, x0 + WALL, -WALL_Y, WALL_Y, 0, WALL_TOP))
-        # small gussets towards the base, outside the roller area
         for ys in (-1, 1):
-            y0 = ys * WALL_Y
             tri = np.array([[0, 0], [ys * 14.0, 0], [0, 28.0]]) if ys > 0 else np.array([[0, 0], [0, 28.0], [ys * 14.0, 0]])
             g = Manifold.extrude(CrossSection([tri]), WALL)
             g = g.transform(np.array([[0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0]], dtype=float))
-            parts.append(g.translate((x0, y0, BASE_T - 0.01)))
+            parts.append(g.translate((x0, ys * WALL_Y, BASE_T - 0.01)))
     f = union(parts)
-    cuts = []
-    for xin, xout in ((0.0, -WALL), (INNER_W, INNER_W + WALL)):
-        lo, hi = min(xin, xout), max(xin, xout)
-        # lower bearing: pocket open to the outside, 14 mm hole through the rest
-        if xout < xin:
-            cuts.append(cyl_x(BEARING_D / 2, lo - 1, lo + BEARING_W, 128).translate((0, 0, Z_LOWER)))
-        else:
-            cuts.append(cyl_x(BEARING_D / 2, hi - BEARING_W, hi + 1, 128).translate((0, 0, Z_LOWER)))
-        cuts.append(cyl_x(7.0, lo - 1, hi + 1, 64).translate((0, 0, Z_LOWER)))
-        # window for the upper bearing block
-        cuts.append(box(lo - 1, hi + 1, -WIN_Y, WIN_Y, WIN_Z0, WIN_Z1))
-        # M5 pressure screw + nut trap from the top
-        cx = (lo + hi) / 2
-        cuts.append(Manifold.cylinder(WALL_TOP - WIN_Z1 + 2, 2.75, quality=32).translate((cx, 0, WIN_Z1 - 1)))
-        # nut sits under the top beam (inserted from the window) so the screw
-        # force pushes it against the beam instead of out of its pocket
-        nut = Manifold.cylinder(4.2 + 0.01, 8.1 / math.sqrt(3), quality=6).rotate((0, 0, 30))
-        cuts.append(nut.translate((cx, 0, WIN_Z1 - 0.01)))
-    # mounting holes in the base (front/back, clear of the crank)
+    cuts = [
+        # left wall: bushing for the crank journal
+        teardrop_x(BORE_D / 2, -WALL - 1, 1, Z_LOWER),
+        # right wall: D-hole that holds the pivot pin of the logo roller (flat up)
+        d_hole_x(KEY_HOLE_R, KEY_HOLE_FLAT, INNER_W - 1, INNER_W + WALL + 1, Z_LOWER, flat_up=True),
+    ]
+    for x0 in (-WALL, INNER_W):
+        cuts.append(box(x0 - 1, x0 + WALL + 1, -WIN_Y, WIN_Y, WIN_Z0, WIN_Z1))
+        cx = x0 + WALL / 2
+        cuts.append(thread_solid(THREAD_D / 2, WIN_Z1 - 0.5, WALL_TOP + 0.5, THREAD_CLEAR).translate((cx, 0, 0)))
+        cuts.append(Manifold.cylinder(1.2, THREAD_D / 2 + THREAD_CLEAR + 0.6, THREAD_D / 2 - 0.6, quality=64)
+                    .translate((cx, 0, WALL_TOP - 1.19)))   # entry chamfer
+        cuts.append(box(x0 - 1, x0 + 1.5, -0.6, 0.6, WALL_TOP - 1.0, WALL_TOP + 1))  # nip mark at y = 0
     for x in (8.0, INNER_W - 8.0):
         for y in (BASE_Y0 + 7, BASE_Y1 - 7):
             cuts.append(Manifold.cylinder(BASE_T + 2, 2.3, quality=32).translate((x, y, -1)))
-    # grooves that locate the infeed guide
     for x in (GUIDE_X0 + 1.5, GUIDE_X1 - 1.5):
         cuts.append(box(x - 1.8, x + 1.8, GUIDE_Y0 - 0.3, GUIDE_Y1 + 0.3, BASE_T - 3.0, BASE_T + 1))
-    # nip marker: small notch on the top of each wall at y = 0
-    for x0 in (-WALL, INNER_W):
-        cuts.append(box(x0 - 1, x0 + WALL + 1, -0.6, 0.6, WALL_TOP - 1.0, WALL_TOP + 1))
     return Manifold.batch_boolean([f] + cuts, OpType.Subtract)
-
-
-GUIDE_X0, GUIDE_X1 = 0.3, INNER_W - 0.3
 
 
 def infeed_guide():
@@ -271,12 +369,12 @@ def infeed_guide():
     leg = 3.0
     rail_in = WEB_WIDTH / 2 + 0.3
     shapes = [
-        box(GUIDE_X0, GUIDE_X1, GUIDE_Y0, GUIDE_Y1, top - t, top),                       # table
-        box(GUIDE_X0, GUIDE_X0 + leg, GUIDE_Y0, GUIDE_Y1, BASE_T, top - t + 0.01),       # legs
+        box(GUIDE_X0, GUIDE_X1, GUIDE_Y0, GUIDE_Y1, top - t, top),
+        box(GUIDE_X0, GUIDE_X0 + leg, GUIDE_Y0, GUIDE_Y1, BASE_T, top - t + 0.01),
         box(GUIDE_X1 - leg, GUIDE_X1, GUIDE_Y0, GUIDE_Y1, BASE_T, top - t + 0.01),
-        box(GUIDE_X0 + 1.5 - 1.5, GUIDE_X0 + 1.5 + 1.5, GUIDE_Y0, GUIDE_Y1, BASE_T - 2.7, BASE_T + 0.01),  # keys
-        box(GUIDE_X1 - 1.5 - 1.5, GUIDE_X1 - 1.5 + 1.5, GUIDE_Y0, GUIDE_Y1, BASE_T - 2.7, BASE_T + 0.01),
-        box(X_WEB - rail_in - 3, X_WEB - rail_in, GUIDE_Y0, GUIDE_Y1, top - 0.01, top + 4),  # rails
+        box(GUIDE_X0, GUIDE_X0 + 3.0, GUIDE_Y0, GUIDE_Y1, BASE_T - 2.7, BASE_T + 0.01),
+        box(GUIDE_X1 - 3.0, GUIDE_X1, GUIDE_Y0, GUIDE_Y1, BASE_T - 2.7, BASE_T + 0.01),
+        box(max(GUIDE_X0, X_WEB - rail_in - 3), X_WEB - rail_in, GUIDE_Y0, GUIDE_Y1, top - 0.01, top + 4),
         box(X_WEB + rail_in, X_WEB + rail_in + 3, GUIDE_Y0, GUIDE_Y1, top - 0.01, top + 4),
     ]
     g = union(shapes)
@@ -287,86 +385,95 @@ def infeed_guide():
         if not poly.exterior.is_ccw:
             poly = Polygon(pts[::-1])
         prof = Manifold.extrude(CrossSection([np.asarray(poly.exterior.coords)[:-1]]), GUIDE_Y1 - GUIDE_Y0)
-        # 2D (x, z) extruded along w -> (x, y=w, z): rows X=a, Y=w, Z=b ; det = -1 -> use Y=-w
         prof = prof.transform(np.array([[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0]], dtype=float))
         braces.append(prof.translate((0, GUIDE_Y1, 0)))
     g = union([g] + braces)
-    # registration notch across both rails: the gap between two labels goes here
-    y_mark = -LABEL_PITCH / 2
+    y_mark = -LABEL_PITCH / 2   # gap between two labels when a label is centred in the nip
     notch = box(X_WEB - rail_in - 4, X_WEB + rail_in + 4, y_mark - 0.5, y_mark + 0.5, top + 3.0, top + 5)
     return g - notch
 
 
-def bearing_block():
-    w, t, h = 2 * WIN_Y - 0.4, WALL, BLOCK_H
-    b = box(0, t, -w / 2, w / 2, -h / 2, h / 2)
-    b = b - cyl_x(ROD_HOLE / 2, -1, t + 1, 64)
-    b = b - Manifold.cylinder(1.2, 3.0, quality=32).translate((t / 2, 0, h / 2 - 1.0))
-    return b
+# ============================================================ printed small parts
+def pivot_pin():
+    """Head | D-shaped key (pushed into the wall / block) | round journal the
+    roller turns on | split snap end that clicks into the groove in the roller.
+    Printed standing on its head."""
+    hz = PIN_HEAD[1]
+    kz = hz + PIN_KEY_LEN
+    tip = PIN_LEN
+    p = union([zcyl(PIN_HEAD[0], 0, hz),
+               d_section(PIN_D / 2, KEY_FLAT, hz - 0.01, kz + END_GAP / 2 + 0.01),
+               zcyl(PIN_D / 2, kz + END_GAP / 2, tip - 0.8)])
+    p = union([p, Manifold.cylinder(0.8, PIN_D / 2, PIN_D / 2 - 0.6, quality=96).translate((0, 0, tip - 0.8))])
+    z_catch = kz + END_GAP + PIN_GROOVE[0] + 0.4
+    lugs, slit = snap_lugs(PIN_D / 2, PIN_LUG_R, z_catch, tip, SNAP_SLIT, lug_axis="y")
+    return union([p, lugs]) - slit
 
 
-def tube(length, od, idia, seg=96):
-    return Manifold.cylinder(length, od / 2, quality=seg) - Manifold.cylinder(length + 2, idia / 2, quality=64).translate((0, 0, -1))
-
-
-def lower_spacer():
-    """Roller end -> through the wall -> inner race of the 608.
-    The wide part faces the roller and has room for the M8 nut."""
-    wide = END_GAP - 0.5               # 0.5 mm air gap to the wall (it turns with the rod)
-    thin = WALL - BEARING_W + 0.5
-    s = union([tube(wide, 20.0, ROD_HOLE), tube(thin + wide, 11.5, ROD_HOLE)])
-    s = s - Manifold.cylinder(7.0, 15.6 / 2, quality=64).translate((0, 0, -1))  # room for an M8 nut
-    return s
-
-
-def upper_spacer():
-    return tube(END_GAP, 11.5, ROD_HOLE)
+CRANK_ARM_T = 8.0
+CRANK_BOSS = (9.0, 3.0)
+CRANK_JOURNAL = WALL + END_GAP
 
 
 def crank():
-    """Crank arm. z=0 is the face towards the wall (small boss touches only the
-    inner race of the bearing), the M8 nut sits in the outer face."""
-    hub_r, hub_t, arm_t = 13.0, 12.0, 8.0
-    hub = Manifold.cylinder(hub_t, hub_r, quality=96)
-    boss = Manifold.cylinder(1.0, 11.5 / 2, quality=64).translate((0, 0, -1.0 + 0.01))
-    arm = box(0, CRANK_RADIUS, -7, 7, hub_t - arm_t, hub_t)
-    end = Manifold.cylinder(arm_t, 9.0, quality=64).translate((CRANK_RADIUS, 0, hub_t - arm_t))
-    c = union([hub, boss, arm, end])
-    c = c - Manifold.cylinder(hub_t + 4, ROD_HOLE / 2, quality=64).translate((0, 0, -2))
-    nut = Manifold.cylinder(NUT_DEPTH + 1, NUT_AF / math.sqrt(3), quality=6).rotate((0, 0, 30))
-    c = c - nut.translate((0, 0, hub_t - NUT_DEPTH))
-    # handle: M5 bolt through the arm, M5 nut on the wall side
-    c = c - Manifold.cylinder(hub_t + 2, 2.75, quality=32).translate((CRANK_RADIUS, 0, -1))
-    m5 = Manifold.cylinder(4.5, 8.2 / math.sqrt(3), quality=6).rotate((0, 0, 30))
-    c = c - m5.translate((CRANK_RADIUS, 0, hub_t - arm_t - 0.5))
+    """Arm on the print bed; journal + hex point up.  The hex snaps into the
+    logo roller, the journal turns in the left wall."""
+    R = CRANK_RADIUS
+    t = CRANK_ARM_T
+    z_b = t + CRANK_BOSS[1]
+    z_h = z_b + CRANK_JOURNAL
+    tip = z_h + HEX_DEPTH - 1.0
+    arm = union([zcyl(11.0, 0, t), box(0, R, -7, 7, 0, t), zcyl(9.0, 0, t).translate((R, 0, 0)),
+                 zcyl(CRANK_BOSS[0], t - 0.01, z_b),
+                 zcyl(PIN_D / 2, z_b - 0.01, z_h)])
+    r = HEX_AF / math.sqrt(3)
+    hexpts = np.array([(r * math.cos(math.radians(30 + 60 * i)), r * math.sin(math.radians(30 + 60 * i))) for i in range(6)])
+    hexm = Manifold.extrude(CrossSection([hexpts]), tip - z_h + 0.01).translate((0, 0, z_h - 0.01))
+    hexm = hexm - (zcyl(10, tip - 0.8, tip + 1) - Manifold.cylinder(0.8, HEX_AF / 2, HEX_AF / 2 - 0.6, quality=64).translate((0, 0, tip - 0.8)))
+    z_catch = z_h + HEX_GROOVE[0] + 0.4
+    lugs, slit = snap_lugs(HEX_AF / 2, HEX_LUG_R, z_catch, tip, SNAP_SLIT, lug_axis="x", lug_width=4.0)
+    c = union([arm, hexm, lugs]) - slit
+    c = c - zcyl(3.15, -1, t + 1, 32).translate((R, 0, 0))   # handle peg hole
     return c
 
 
 def crank_handle():
-    """Turns on an M5 x 40 bolt."""
-    h = Manifold.cylinder(30, 8.0, quality=64)
-    h = h - Manifold.cylinder(32, 2.9, quality=32).translate((0, 0, -1))
-    h = h - Manifold.cylinder(5.0, 9.4 / 2, quality=48).translate((0, 0, 30 - 4.0))  # bolt head recess
-    return h
+    """Grip on the bed, split peg on top that snaps through the crank arm."""
+    grip_h = 30.0
+    g = union([zcyl(9.0, 0, grip_h - 2), Manifold.cylinder(2, 9.0, 7.0, quality=96).translate((0, 0, grip_h - 2.01))])
+    peg_top = grip_h + CRANK_ARM_T + 1.6
+    peg = zcyl(3.0, grip_h - 0.01, peg_top - 0.5, 48)
+    peg = union([peg, Manifold.cylinder(0.5, 3.0, 2.6, quality=48).translate((0, 0, peg_top - 0.5))])
+    lugs, slit = snap_lugs(3.0, 3.5, grip_h + CRANK_ARM_T + 0.5, peg_top, 1.3, lug_axis="x", lug_width=2.4)
+    slit = slit ^ box(-5, 5, -5, 5, grip_h + 1.0, peg_top + 1)
+    return union([g, peg, lugs]) - slit
 
 
-def knob():
-    r = 12.0
-    k = Manifold.cylinder(10, r, quality=96)
-    for i in range(12):
-        a = 2 * math.pi * i / 12
-        k = k - Manifold.cylinder(12, 2.0, quality=24).translate((r * math.cos(a), r * math.sin(a), -1))
-    hexs = Manifold.cylinder(4.0, 8.15 / math.sqrt(3), quality=6).rotate((0, 0, 30)).translate((0, 0, -0.01))
-    k = k - hexs - Manifold.cylinder(14, 2.8, quality=32).translate((0, 0, -1))
-    return k
+def bearing_block():
+    """Slides in the wall window; holds the female roller's pivot pin (flat down)."""
+    w, h = 2 * WIN_Y - 0.4, BLOCK_H
+    b = box(0, WALL, -w / 2, w / 2, -h / 2, h / 2)
+    b = b - d_hole_x(KEY_HOLE_R, KEY_HOLE_FLAT, -1, WALL + 1, 0, flat_up=False)
+    b = b - Manifold.cylinder(1.0, 3.5, quality=32).translate((WALL / 2, 0, h / 2 - 0.99))
+    return b
+
+
+def pressure_screw():
+    """Knurled head on the bed, printed rounded thread on top."""
+    head = zcyl(12.0, 0, 8.0)
+    for i in range(16):
+        a = 2 * math.pi * i / 16
+        head = head - zcyl(1.6, -1, 9, 24).translate((12.0 * math.cos(a), 12.0 * math.sin(a), 0))
+    shank = thread_solid(THREAD_D / 2, 8.0 - 0.01, 8.0 + SCREW_LEN)
+    shank = shank ^ union([zcyl(10, 0, 8.0 + SCREW_LEN - 1.0),
+                           Manifold.cylinder(1.0, THREAD_D / 2, THREAD_D / 2 - 1.0, quality=64).translate((0, 0, 8.0 + SCREW_LEN - 1.0))])
+    return union([head, shank])
 
 
 # ============================================================ export
-def to_print_z(m: Manifold, gear_down=True):
+def to_print_z(m: Manifold):
     """Rotate a roller (axis along +X, gear at high X) so the gear end is on the bed."""
-    r = m.rotate((0, 90, 0)) if gear_down else m.rotate((0, -90, 0))
-    bb = r.bounding_box()
-    return r.translate((0, 0, -bb[2]))
+    return m.rotate((0, 90, 0))
 
 
 def export(m: Manifold, path: Path):
@@ -381,7 +488,7 @@ def export(m: Manifold, path: Path):
     path.parent.mkdir(parents=True, exist_ok=True)
     tm.export(path)
     bb = m.bounding_box()
-    print(f"  {path.name:34s} {len(f):7d} tris  size {bb[3]-bb[0]:.1f} x {bb[4]-bb[1]:.1f} x {bb[5]-bb[2]:.1f} mm  vol {m.volume()/1000:.1f} cm3")
+    print(f"  {path.name:38s} {len(tm.faces):7d} tris  {bb[3]-bb[0]:6.1f} x {bb[4]-bb[1]:6.1f} x {bb[5]-bb[2]:6.1f} mm  {m.volume()/1000:6.1f} cm3")
 
 
 def summary():
@@ -393,8 +500,7 @@ def summary():
     print(f"centre distance       {CENTER_DIST:.3f} mm")
 
 
-def build_all(outdir: Path, include_text=True, frame_parts=True):
-    summary()
+def print_parts(include_text=True, frame_parts=True):
     suffix = "" if include_text else "_no_text"
     parts = {
         f"roller_male_logo{suffix}.stl": to_print_z(male_roller(include_text)),
@@ -405,28 +511,23 @@ def build_all(outdir: Path, include_text=True, frame_parts=True):
             "frame.stl": frame(),
             "infeed_guide.stl": infeed_guide().rotate((-90, 0, 0)),
             "bearing_block_x2.stl": bearing_block().rotate((0, -90, 0)),
-            "lower_spacer_x2.stl": lower_spacer(),
-            "upper_spacer_x2.stl": upper_spacer(),
-            "crank_arm.stl": crank().mirror((0, 0, 1)),
+            "pivot_pin_x3.stl": pivot_pin(),
+            "crank.stl": crank(),
             "crank_handle.stl": crank_handle(),
-            "pressure_knob_x2.stl": knob(),
+            "pressure_screw_x2.stl": pressure_screw(),
         })
-    for name, m in parts.items():
+    return parts
+
+
+def build_all(outdir: Path, include_text=True, frame_parts=True):
+    summary()
+    for name, m in print_parts(include_text, frame_parts).items():
         bb = m.bounding_box()
         m = m.translate((-(bb[0] + bb[3]) / 2, -(bb[1] + bb[4]) / 2, -bb[2]))
         export(m, outdir / name)
 
 
-if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--no-text", action="store_true")
-    ap.add_argument("--rollers-only", action="store_true")
-    ap.add_argument("--out", default=str(ROOT / "stl"))
-    a = ap.parse_args()
-    build_all(Path(a.out), include_text=not a.no_text, frame_parts=not a.rollers_only)
-
-
-# ============================================================ assembly (for previews / checks)
+# ============================================================ assembly (previews / checks)
 def star_label(r_in=LABEL_INNER_D / 2, r_out=LABEL_INNER_D / 2 + 3.0, n=36):
     pts = []
     for i in range(2 * n):
@@ -436,54 +537,70 @@ def star_label(r_in=LABEL_INNER_D / 2, r_out=LABEL_INNER_D / 2 + 3.0, n=36):
     return np.array(pts)
 
 
-def assembly(include_text=True, crank_angle=-60.0):
-    """All parts placed in frame coordinates. Returns {name: (Manifold, hex colour)}."""
-    def along_x(m, x_start, direction=+1):
-        m = m.rotate((0, 90, 0)) if direction > 0 else m.rotate((0, -90, 0))
-        return m.translate((x_start, 0, 0))
+def _M(rows):
+    return np.array(rows, dtype=float)
 
-    parts = {}
-    parts["frame"] = (frame(), "#3d7ea6")
-    parts["infeed_guide"] = (infeed_guide(), "#5aa0c8")
-    parts["male"] = (male_roller(include_text).translate((X0, 0, Z_LOWER)), "#d9d9d9")
-    parts["female"] = (female_roller(include_text).translate((X0, 0, Z_UPPER)), "#e8c46a")
+
+CRANK_ANGLE = 210.0  # must be 30 + k*60 so the hex lines up with the roller's socket
+
+
+def assembly(include_text=True):
+    """All parts placed in frame coordinates. Returns {name: (Manifold, colour)}."""
+    P = {}
+    P["frame"] = (frame(), "#3d7ea6")
+    P["infeed_guide"] = (infeed_guide(), "#5aa0c8")
+    P["male"] = (male_roller(include_text).translate((X0, 0, Z_LOWER)), "#d9d9d9")
+    P["female"] = (female_roller(include_text).translate((X0, 0, Z_UPPER)), "#e8c46a")
     bb = bearing_block()
-    parts["block_l"] = (bb.translate((-WALL, 0, Z_UPPER)), "#f08a4b")
-    parts["block_r"] = (bb.translate((INNER_W, 0, Z_UPPER)), "#f08a4b")
-    us = upper_spacer()
-    parts["uspacer_l"] = (along_x(us, 0.0).translate((0, 0, Z_UPPER)), "#f08a4b")
-    parts["uspacer_r"] = (along_x(us, INNER_W - END_GAP).translate((0, 0, Z_UPPER)), "#f08a4b")
-    ls = lower_spacer()
-    parts["lspacer_l"] = (along_x(ls, X0, -1).translate((0, 0, Z_LOWER)), "#f08a4b")
-    parts["lspacer_r"] = (along_x(ls, X0 + ROLLER_LEN, +1).translate((0, 0, Z_LOWER)), "#f08a4b")
-    c = union([crank(), crank_handle().translate((CRANK_RADIUS, 0, 12.0))]).rotate((0, 0, crank_angle))
-    parts["crank"] = (along_x(c, -WALL - 1.0, -1).translate((0, 0, Z_LOWER)), "#f08a4b")
-    for i, x in enumerate((-WALL / 2, INNER_W + WALL / 2)):
-        parts[f"knob{i}"] = (knob().translate((x, 0, WALL_TOP + 4)), "#f08a4b")
-        parts[f"screw{i}"] = (Manifold.cylinder(WALL_TOP + 4 - WIN_Z1 + 3, 2.5, quality=24).translate((x, 0, Z_UPPER + BLOCK_H / 2)), "#888888")
-    # hardware
-    rod = Manifold.cylinder(140, 4.0, quality=32)
-    parts["rod_lower"] = (along_x(rod, -WALL - 24, +1).translate((0, 0, Z_LOWER)), "#888888")
-    parts["rod_upper"] = (along_x(Manifold.cylinder(130, 4.0, quality=32), -WALL - 9, +1).translate((0, 0, Z_UPPER)), "#888888")
-    brg = tube(7.0, 22.0, 8.0, 64)
-    parts["bearings"] = (union([
-        along_x(brg, -WALL, +1).translate((0, 0, Z_LOWER)),
-        along_x(brg, INNER_W + WALL - 7.0, +1).translate((0, 0, Z_LOWER)),
-        along_x(brg, X0, +1).translate((0, 0, Z_UPPER)),
-        along_x(brg, X0 + ROLLER_LEN - 7.0, +1).translate((0, 0, Z_UPPER)),
-    ]), "#555555")
-    # web with labels
+    P["block_l"] = (bb.translate((-WALL, 0, Z_UPPER)), "#f08a4b")
+    P["block_r"] = (bb.translate((INNER_W, 0, Z_UPPER)), "#f08a4b")
+    pin = pivot_pin()
+    # right wall pin: z -> -X, x (flat) -> +Z
+    P["pin_male"] = (pin.transform(_M([[0, 0, -1, INNER_W + WALL + PIN_HEAD[1]], [0, 1, 0, 0], [1, 0, 0, Z_LOWER]])), "#f08a4b")
+    # female pins: flat down
+    P["pin_fem_l"] = (pin.transform(_M([[0, 0, 1, -WALL - PIN_HEAD[1]], [0, 1, 0, 0], [-1, 0, 0, Z_UPPER]])), "#f08a4b")
+    P["pin_fem_r"] = (pin.transform(_M([[0, 0, -1, INNER_W + WALL + PIN_HEAD[1]], [0, -1, 0, 0], [-1, 0, 0, Z_UPPER]])), "#f08a4b")
+    # crank: crank z -> +X, crank x,y -> Y,Z rotated by CRANK_ANGLE
+    zc = CRANK_ARM_T + CRANK_BOSS[1]
+    rot = crank().rotate((0, 0, CRANK_ANGLE))
+    P["crank"] = (rot.transform(_M([[0, 0, 1, -WALL - zc], [1, 0, 0, 0], [0, 1, 0, Z_LOWER]])), "#f08a4b")
+    a = math.radians(CRANK_ANGLE)
+    hy, hz = CRANK_RADIUS * math.cos(a), CRANK_RADIUS * math.sin(a)
+    P["handle"] = (crank_handle().transform(_M([[0, 0, 1, -WALL - zc - 30.0], [1, 0, 0, hy], [0, 1, 0, Z_LOWER + hz]])), "#f08a4b")
+    # pressure screws: head up, tip on the block, thread phase searched
+    P["screw_l"] = (place_screw(-WALL / 2), "#f08a4b")
+    P["screw_r"] = (place_screw(INNER_W + WALL / 2), "#f08a4b")
     web = box(X_WEB - WEB_WIDTH / 2, X_WEB + WEB_WIDTH / 2, GUIDE_Y0 - 30, 95, WEB_Z, WEB_Z + 0.12)
-    parts["web"] = (web, "#f4f4f0")
+    P["web"] = (web, "#f4f4f0")
     lab = Manifold.extrude(CrossSection([star_label()]), 0.1)
-    labels = [lab.translate((X_WEB, k * LABEL_PITCH, WEB_Z + 0.12)) for k in range(-1, 2)]
-    parts["labels"] = (union(labels), "#c9a227")
-    return parts
+    P["labels"] = (union([lab.translate((X_WEB, k * LABEL_PITCH, WEB_Z + 0.12)) for k in range(-1, 2)]), "#c9a227")
+    return P
 
 
-def check_mesh(include_text=True, step_deg=1.0, span_deg=60.0):
+_screw_cache = {}
+
+
+def place_screw(cx):
+    """Screw with its tip on the block top, turned so its thread sits in the frame's thread."""
+    if cx in _screw_cache:
+        return _screw_cache[cx]
+    s = pressure_screw().rotate((180, 0, 0))          # head up, tip at z = -(8+SCREW_LEN)
+    tip_z = Z_UPPER + BLOCK_H / 2
+    s = s.translate((0, 0, tip_z + 8.0 + SCREW_LEN))
+    beam = box(-8, 8, -8, 8, WIN_Z1, WALL_TOP) - thread_solid(THREAD_D / 2, WIN_Z1 - 0.5, WALL_TOP + 0.5, THREAD_CLEAR)
+    best = None
+    for ang in np.arange(0, 360, 3.0):
+        v = (beam ^ s.rotate((0, 0, ang))).volume()
+        if best is None or v < best[0]:
+            best = (v, ang)
+    m = s.rotate((0, 0, best[1])).translate((cx, 0, 0))
+    _screw_cache[cx] = m
+    return m
+
+
+def check_mesh(include_text=True, step_deg=2.0, span_deg=180.0):
     """Turn both rollers through the nip and report any overlap volume."""
-    male = male_roller(include_text).translate((0, 0, 0))
+    male = male_roller(include_text)
     female = female_roller(include_text)
     worst = 0.0
     for a in np.arange(-span_deg, span_deg + 1e-9, step_deg):
@@ -493,5 +610,28 @@ def check_mesh(include_text=True, step_deg=1.0, span_deg=60.0):
         worst = max(worst, v)
         if v > 1e-3:
             print(f"  overlap at {a:+.1f} deg: {v:.4f} mm3")
-    print(f"max overlap over +/-{span_deg} deg: {worst:.5f} mm3")
+    print(f"rollers: max overlap over +/-{span_deg} deg: {worst:.5f} mm3")
     return worst
+
+
+def check_assembly(include_text=True):
+    import itertools
+    P = assembly(include_text)
+    names = [n for n in P if n not in ("web", "labels")]
+    bad = 0
+    for a, b in itertools.combinations(names, 2):
+        v = (P[a][0] ^ P[b][0]).volume()
+        if v > 0.01:
+            print(f"  collision {a} x {b}: {v:.3f} mm3")
+            bad += 1
+    print(f"assembly: {bad} collisions")
+    return bad
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--no-text", action="store_true")
+    ap.add_argument("--rollers-only", action="store_true")
+    ap.add_argument("--out", default=str(ROOT / "stl"))
+    a = ap.parse_args()
+    build_all(Path(a.out), include_text=not a.no_text, frame_parts=not a.rollers_only)

@@ -7,7 +7,6 @@ Arial, and is laid out with HarfBuzz so the kerning matches the original file.
 from __future__ import annotations
 
 import math
-import re
 from dataclasses import dataclass
 from pathlib import Path
 

@@ -19,9 +19,9 @@ in, turn the crank, and every label gets a raised logo in the middle.
   The strip runs between them with the **gold side up**, so the logo stands up
   on the gold face and reads correctly.
 * Each roller has **two logos** around it, so one turn embosses two labels. The
-  web circumference of the rollers is exactly 2 × label pitch = **107.0 mm**,
-  which works out to a 34.06 mm pitch diameter.
-* Both rollers have the same **24-tooth gear** (module 1.419) on the right-hand
+  web circumference of the rollers is exactly 2 × label pitch = **107.22 mm**,
+  which works out to a 34.13 mm pitch diameter.
+* Both rollers have the same **24-tooth gear** (module 1.422) on the right-hand
   end. The gear pitch circle is the same as the web circle, so the logo and the
   recess always meet. A test turned both rollers through a full revolution in
   2° steps and found zero overlap. The same test fails as soon as the gears are
@@ -40,14 +40,13 @@ in, turn the crank, and every label gets a raised logo in the middle.
 
 | Value | mm | Note |
 |---|---|---|
-| Label pitch (centre to centre) | **53.5** | Read from "26.75 mm" as half the pitch. The photo shows the labels almost touching, so the pitch must be about 2 × 26.75. **Please check this.** |
+| Label pitch (centre to centre) | **53.61** | Measured: label 1 to label 10 = 482.5 mm, which is 9 gaps |
 | Label inner diameter (base of teeth) | 46.0 | |
 | Carrier width | 54.0 | |
 | Web thickness (label + liner) | 0.20 | Estimate |
 
-**Before you print the rollers, check the pitch:** measure from the centre of
-label 1 to the centre of label 11 and divide by 10. If the result isn't 53.5,
-change `LABEL_PITCH` in `src/build.py` and rebuild. Only the two rollers change.
+If you use labels with a different pitch, change `LABEL_PITCH` in
+`src/build.py` and rebuild. Only the two rollers change.
 
 ## Printed parts (`stl/`)
 
@@ -150,13 +149,13 @@ everything except the rollers.
 ## Calibration (if the logo drifts)
 
 The rollers move the strip by friction. If the real pitch of your labels
-differs even slightly from 53.5 mm, the logo will creep a little further on
+differs even slightly from 53.61 mm, the logo will creep a little further on
 every label. To fix it:
 
 1. Emboss 20 labels and measure how far the logo has moved by label 20,
    compared with label 1. Call that `d` (mm, positive if the logo moved towards
    the supply roll).
-2. Set `PITCH_CORRECTION = old_value × (1 − d / (20 × 53.5))` in `src/build.py`.
+2. Set `PITCH_CORRECTION = old_value × (1 − d / (20 × 53.61))` in `src/build.py`.
 3. Rebuild and reprint **only the two rollers**. The frame has enough
    adjustment for the small change in centre distance.
 

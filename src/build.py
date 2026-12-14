@@ -22,7 +22,7 @@ from gears import involute_gear
 ROOT = Path(__file__).resolve().parent.parent
 
 # ---------------------------------------------------------------- labels / web
-LABEL_PITCH = 53.5        # centre-to-centre distance of two labels on the web (2 x 26.75)
+LABEL_PITCH = 482.5 / 9   # centre-to-centre distance of two labels (measured: label 1 -> 10 = 482.5 mm)
 LABEL_INNER_D = 46.0      # label diameter at the base of the teeth
 WEB_WIDTH = 54.0          # width of the carrier (liner)
 WEB_THICKNESS = 0.20      # label + adhesive + liner

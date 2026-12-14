@@ -1,206 +1,172 @@
 # EmbossingRoller
 
-A hand-cranked, snap-together rotary embossing tool that presses the
-*Prägestempel* logo into round gold star labels while they are still on their
-roll. Every part is printed: no screws, bearings or rods. Feed the label strip
-in, turn the crank, and every label gets a raised logo in the middle.
+Logo rollers for the MakerWorld **Business Card Embosser**, so it presses the
+*Prägestempel* logo into the gold star labels while they are still on their
+roll. Feed the label strip through the card slot, turn the knob, and every
+label gets a raised logo in the middle.
 
-The idea of a printed, hardware-free embosser comes from the
-[Business Card Embosser](https://makerworld.com/models/148536) by
-Makerspace.Online. This is a new design: no files from that model are used.
+The embosser itself is the original design, scaled to **113.77 % in X and Y**
+(height unchanged). Only two of its parts are new: the logo roller and the
+counter roller.
 
-![Assembly](images/assembly.png)
+![Exploded view](images/assembly_exploded.png)
 
-| Logo roller (male, bottom) | Counter roller (female, top) |
+| Logo roller (raised logo) | Counter roller (recessed, mirrored) |
 |---|---|
-| ![male](images/male_roller_logo.png) | ![female](images/female_roller_logo.png) |
+| ![logo roller](images/male_roller_logo.png) | ![counter roller](images/female_roller_logo.png) |
 
 ![Rollers at the nip](images/rollers_nip.png)
 
-## How it works
+## Credit and licence
 
-* The **male roller** (bottom) carries the logo raised by 0.6 mm. The **female
-  roller** (top) has the matching recess, 0.8 mm deep and 0.37 mm wider all round.
-  The strip runs between them with the **gold side up**, so the logo stands up
-  on the gold face and reads correctly.
-* Each roller has **two logos** around it, so one turn embosses two labels. The
-  web circumference of the rollers is exactly 2 × label pitch = **107.22 mm**,
-  which works out to a 34.13 mm pitch diameter.
-* Both rollers have the same **24-tooth gear** (module 1.422) at the end away
-  from the crank. The gear pitch circle is the same as the web circle, so the
-  logo and the recess always meet. A test turned both rollers through a full
-  revolution in 3° steps and found zero overlap. The same test fails as soon as
-  the gears are one tooth off, so it does catch a wrong phase.
-* **No hardware:**
-  * The crank's round journal turns in a printed bushing in the left wall.
-    Its hex end clicks into a socket in the logo roller.
-  * The other end of the logo roller turns on a printed pivot pin. The pin has
-    a D-shaped section that keys it into the right wall so it can't turn.
-  * The counter roller turns on two more pivot pins held in sliding bearing
-    blocks.
-  * All pins and the crank have split ends with small lugs that click into
-    grooves inside the rollers, so nothing can slide out.
-  * Two printed **pressure screws** with a coarse rounded thread push the
-    bearing blocks down to set the embossing pressure.
-* The bearing blocks can rise only 1.5 mm, so the gears can't jump a tooth when
-  you lift the roller to thread the strip.
-* An **infeed guide** with rails 54.6 mm apart keeps the 54 mm carrier centred
-  on the logo. A notch across the rails shows where the gap between two labels
-  must be when you start.
-* The logo is 42 mm across the outer ring, which leaves 2 mm to the 46 mm inner
-  edge of the label teeth on each side. The top of the logo points upstream,
-  towards the supply roll.
+Base design: [Business Card Embosser – Level up your cards](https://makerworld.com/models/148536)
+by **Makerspace.Online**, licensed
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+The files in `stl/makerworld_113.8/` are a remix of it: scaled 113.77 % in X/Y,
+and the gear keys have chamfered corners. They are under the same licence:
+keep the credit, share alike, and **do not sell the files or printed embossers**.
 
-## Label dimensions used
+## Why the embosser is scaled
 
-| Value | mm | Note |
+| | Original | Scaled |
 |---|---|---|
-| Label pitch (centre to centre) | **53.61** | Measured: label 1 to label 10 = 482.5 mm, which is 9 gaps |
-| Label inner diameter (base of teeth) | 46.0 | |
-| Carrier width | 54.0 | |
-| Web thickness (label + liner) | 0.20 | Estimate |
+| Roller diameter | 30.00 mm | **34.13 mm** |
+| Strip moved per turn | 94.25 mm = 1.76 labels | **107.22 mm = 2 labels** |
+| Logos per roller | – | 2 |
 
-If you use labels with a different pitch, change `LABEL_PITCH` in
-`src/build.py` and rebuild. Only the two rollers change.
+The labels sit 53.61 mm apart (label 1 to label 10 = 482.5 mm, 9 gaps). For the
+logo to land on every label, the roller circumference must be a whole number of
+labels. At the original size a logo would shift about 6.5 mm on each label. At
+113.77 % the rollers carry exactly two labels per turn.
 
-## Printed parts (`stl/`)
+The height is not scaled, so the card slot is still 56 mm tall and takes the
+54 mm liner.
 
-![Small parts](images/small_parts.png)
+## What to print
 
 | File | Qty | Notes |
 |---|---|---|
-| `roller_male_logo.stl` | 1 | Gear end down. Needs the 0.2 mm nozzle |
-| `roller_female_counter.stl` | 1 | Gear end down. Needs the 0.2 mm nozzle |
-| `frame.stl` | 1 | Base plate down |
-| `infeed_guide.stl` | 1 | Exported standing on its end (profile on the bed), no supports |
-| `crank.stl` | 1 | Arm down |
-| `crank_handle.stl` | 1 | Grip down |
-| `pivot_pin_x3.stl` | 3 | Head down |
-| `bearing_block_x2.stl` | 2 | |
-| `pressure_screw_x2.stl` | 2 | Head down |
-| `*_no_text.stl` | | Optional pair without the two text lines (ring + monogram only) |
+| `stl/roller_male_logo.stl` | 1 | Logo roller, raised logo |
+| `stl/roller_female_counter.stl` | 1 | Counter roller, recessed logo |
+| `stl/makerworld_113.8/body.stl` | 1 | |
+| `stl/makerworld_113.8/lid.stl` | 1 | |
+| `stl/makerworld_113.8/gear1_bottom_dot.stl` | 1 | Bottom, 1 chamfered key corner |
+| `stl/makerworld_113.8/gear2_bottom_stripe.stl` | 1 | Bottom, 1 chamfered key corner |
+| `stl/makerworld_113.8/gear3_top_dot.stl` | 1 | Top, 2 chamfered key corners |
+| `stl/makerworld_113.8/gear4_top_knob.stl` | 1 | Top, 2 chamfered key corners, takes the knob |
+| `stl/makerworld_113.8/knob.stl` or `extended_handle.stl` | 1 | |
 
-Male and female rollers are a matched pair. Always print and use them together,
-either both with text or both without.
+* All files are already at the right size. **Do not scale them again** in the slicer.
+* Use these gears, not the original ones scaled: the logo rollers only fit
+  the chamfered keys.
+* `roller_*_no_text.stl`: the same rollers without the two text lines. Use them
+  if the small text doesn't come out cleanly.
 
-### Bambu Lab P1S, 0.2 mm nozzle
+## Print settings (Bambu P1S, 0.2 mm nozzle)
 
-**Rollers** (these need the fine nozzle):
+**Rollers.** Print them standing, as exported, with the end that has the arrows
+on top.
+* Layer height 0.08 mm, 3 walls, 25 % gyroid infill, PLA or PETG, no supports.
+* Outer wall at about 50 mm/s for crisp text.
+* Seam: each roller has two shallow vertical grooves halfway between the
+  logos. Paint the seam into one of them (seam painting), or use *Aligned* and
+  check the preview. A seam on the logo side would press a line into the labels.
 
-* Material: **PLA** or PLA+ (stiffer than PETG, so the edges stay crisp)
-* Bambu Studio profile "0.08mm High Quality @BBL P1S 0.2 nozzle" (0.06 mm is fine too)
-* Wall loops **6**, top/bottom shells 6, sparse infill 30 % gyroid
-* **Seam position: Aligned.** Each roller has a shallow lengthwise groove placed
-  between the two logos, which matches the gap between two labels. The aligned
-  seam goes into that groove, so it never presses a line into a label. If the
-  seam ends up somewhere else, paint it into the groove with seam painting.
-* No supports, no brim (the gear gives a wide, flat base)
-* Print orientation as exported: gear end on the plate, standing upright. This
-  gives the roundest roller, round bores and the logo detail in the XY plane.
-* In "Preview", check that the text lines show up as two separate wall lines.
-  The text strokes are thickened slightly (`TEXT_BOOST = 0.05`) to about
-  0.39 mm, which is two lines with the 0.2 mm nozzle.
-
-**Pins, crank, handle, pressure screws, bearing blocks** (these carry the load):
-
-* PLA works. PETG is a bit tougher for the snap ends if you have it.
-* 0.12 mm layers, **100 % infill** (or 6 walls), no supports.
-
-**Frame and infeed guide:** PLA or PETG, 0.12–0.16 mm layers, 3 walls,
-15–20 % infill, no supports. The holes in the walls have a small flat roof so
-they print without support. These parts print fine with the 0.2 mm nozzle but
-take a long time (the frame especially). If you have a 0.4 mm nozzle, use it
-for the frame and guide.
-
-## You also need
-
-* A little grease (Vaseline, silicone grease or similar) for the gears, pins
-  and the crank bushing. The design runs printed plastic on printed plastic, so
-  grease makes a big difference to how easily it turns.
-* Optional: 4 wood screws (Ø 4 mm) to fix the base to a board.
+**Embosser parts.** Print them in the orientation of the files, the same way as
+the original. They don't need the fine nozzle: if you have a 0.4 mm nozzle,
+use it for these to save time. Grease the gears, as the original instructions
+say.
 
 ## Assembly
 
-1. **Test the fits.** Push a pivot pin into the D-shaped hole in the right wall
-   and into a bearing block. It should go in snugly by hand. If it is too tight,
-   sand the flat of the pin. If it is loose, a drop of glue fixes it. Pull it
-   out again for now.
-2. **Grease** the bores of both rollers, the hex socket, the journals of the
-   pins and crank, and the gear teeth.
-3. **Logo roller (male):** put it between the walls with the gear on the side
-   **opposite the crank hole**. From outside the right wall, push a pivot pin
-   (flat side up, the D-hole only lets it in that way) through the wall into
-   the roller until it clicks.
-4. **Crank:** push the crank's hex end through the round hole in the left wall
-   into the roller's hex socket until it clicks. Turn the roller a little if
-   the hex doesn't line up. Snap the handle into the hole at the end of the arm.
-5. **Counter roller (female):** turn the crank until the **triangle on the lower
-   gear points straight up**. Set the female roller on top with **its triangle
-   pointing straight down**, so the two triangles meet tip to tip.
+![Keyed gears and sockets](images/keyed_gears_and_sockets.png)
 
-   ![Timing marks](images/gears_timing_marks.png)
-6. Slide a bearing block into each wall window from outside, with the flat of
-   its D-hole at the bottom. Push a pivot pin (flat side down) through each
-   block into the roller until it clicks.
-7. **Pressure screws:** screw one into the top of each wall until it touches the
-   block.
-8. Set the **infeed guide** into the two grooves in the base plate, rails up.
-   Looking at the crank, the guide is on the right: that is where the strip
-   goes in.
+1. Put **gear 1** (dot) and **gear 2** (stripe) on the two pins in the floor,
+   keys up. Mesh them so the dot and the stripe on their undersides face each
+   other, as in the original instructions.
+2. Slide the **logo roller** onto one bottom gear and the **counter roller**
+   onto the other. The end with the **arrows goes up**. Each roller fits its
+   gear only one way: the filled corner in the socket has to meet the chamfered
+   corner of the key. Upside down it doesn't fit at all.
+3. **Check:** turn the gears until an arrow on one roller points at the other
+   roller. An arrow on the other roller must point straight back. If it is off
+   by a tooth, lift one roller with its gear and mesh it again.
+4. Decide which side the knob goes. Put **gear 4** (knob) on that roller and
+   **gear 3** (dot) on the other, keys down. Two orientations fit, and both are
+   right.
+5. Lid on, knob in, as in the original.
 
-To take it apart, pull the pins and the crank out firmly. The lugs have sloped
-faces, so they let go under a strong pull.
+The fit was checked in the model (`python3 build.py --orig ... --check`):
+* No parts overlap in the assembly.
+* Gears and rollers turn without touching, checked in 2° steps.
+* The logo roller is blocked in the 3 wrong turns and upside down in all 4.
+* Sensitivity check: the same test does collide when the counter roller is one
+  tooth (9 mm³) or 1 mm in height (6 mm³) off.
 
-## Use
+## Embossing
 
-1. Back off both pressure screws and lift the counter roller a little by
-   pushing its pin heads up (1.5 mm max).
-2. Turn the crank until the triangles point at each other. A logo is now at the
-   nip.
-3. Thread the strip **gold side up** through the guide and the nip. Position it
-   so that the **gap between two labels sits at the notch** on the guide rails.
-   The next label is then exactly centred under the logo.
-4. Tighten both screws evenly until the rollers grip the strip, then a little
-   more. Crank one label and check it. Add pressure a quarter turn at a time
-   until the logo is crisp. Too much pressure can cut the foil.
-5. Turn the crank **counter-clockwise** (looking at the crank). That pulls the
-   strip in from the guide.
+* **Gold labels face the counter roller** (the blue one in the pictures, with the
+  mirrored logo). The liner side faces the logo roller.
+* Let the bottom edge of the liner run on the bottom of the slot. The logo is
+  centred on the strip for that (29.15 mm above the bottom of the roller).
+* **First strip:** use a short test piece. Note where the knob's grip points,
+  push the strip in until it stops, and turn through three labels.
+  * If the logos are off-centre, they are all off by the same amount. Turn the
+    knob backwards to take the strip out.
+  * Before you push it in again, turn the knob further, or less far. A quarter
+    turn of the knob moves the strip by 26.8 mm, half a label.
+  * When the logos are centred, mark that knob position on the lid with a pen.
+    Start every strip from there.
+* With the strip at the right start position, keep turning: every label gets its logo.
 
-## Calibration (if the logo drifts)
+## Calibration
 
-The rollers move the strip by friction. If the real pitch of your labels
-differs even slightly from 53.61 mm, the logo will creep a little further on
-every label. To fix it:
+The rollers move exactly 2 labels per turn only if they print at exactly
+34.13 mm. A 0.1 mm error shifts the logo by about 0.16 mm per label.
 
-1. Emboss 20 labels and measure how far the logo has moved by label 20,
-   compared with label 1. Call that `d` (mm, positive if the logo moved towards
-   the supply roll).
-2. Set `PITCH_CORRECTION = old_value × (1 − d / (20 × 53.61))` in `src/build.py`.
-3. Rebuild and reprint **only the two rollers**. The frame has enough
-   adjustment for the small change in centre distance.
+1. Run 21 labels.
+2. Measure from the 1st to the 21st **label** centre (L_label) and from the
+   1st to the 21st **logo** centre (L_logo).
+3. If they differ by more than a millimetre or two, reprint **both rollers**
+   scaled in X and Y by `L_label / L_logo`, Z 100 %.
 
-For short runs you can also just lift the upper roller every few dozen labels
-and set the gap back on the notch.
+   Example: L_label = 1072.2 mm and L_logo = 1075.0 mm gives 99.74 %.
 
-## Changing the design
+## Dimensions used
 
-All dimensions are at the top of `src/build.py` (pitch, logo size, relief
-height, clearances, gear, pin fits, snap lugs, thread, frame). To rebuild:
+| Value | mm | Note |
+|---|---|---|
+| Label pitch (centre to centre) | **53.61** | Label 1 to label 10 = 482.5 mm |
+| Label inner diameter (base of teeth) | 46.0 | |
+| Liner width | 54.0 | |
+| Strip thickness assumed | 0.20 | Label + adhesive + liner |
+| Logo diameter (outer ring) | 42.0 | 2 mm margin to the 46 mm inner edge |
+| Logo relief | 0.60 high | 0.12 mm draft at the base |
+| Counter recess | 0.80 deep | 0.47 mm wider all round. This leaves room for the strip and for about ±0.14 mm of gear backlash. |
+| Gap between the rollers | 0.114 | The original 0.10 mm, scaled |
 
-```bash
-pip install manifold3d shapely svgelements fonttools uharfbuzz trimesh numpy
+Measured from the original files: rollers Ø30 × 60 mm, 12 mm square sockets
+11 mm deep, gears with 24 teeth (module 1.24), roller axes 30.10 mm apart,
+card slot from 15.15 mm to 71.1 mm above the floor of the body.
+
+## Rebuilding
+
+Python 3 with `manifold3d`, `shapely`, `trimesh`, `svgelements`, `fonttools`
+and `uharfbuzz`. The logo text uses Liberation Sans, which has Arial's metrics.
+
+```sh
 cd src
-python3 build.py                               # all parts with text
-python3 build.py --no-text --rollers-only      # roller pair without text
-python3 -c "import build; build.check_mesh(); build.check_assembly()"
+python3 build.py                               # logo rollers only
+python3 build.py --orig "path/to/original STLs" # + scaled embosser parts
+python3 build.py --orig "path/to/original STLs" --check
+python3 build.py --no-text                     # rollers without the text lines
+python3 render_previews.py --orig "path/to/original STLs"   # images (needs tools/: npm install)
 ```
 
-`check_mesh` turns the two rollers through the nip and reports any overlap.
-`check_assembly` looks for collisions between all parts in their assembled
-positions, including the screw threads and the snap lugs in their grooves.
+The original STLs come from the MakerWorld download, unzipped.
 
-The text in the logo SVG is stored as live Arial text. The build script
-converts it to outlines with Liberation Sans, which has the same character
-widths as Arial, and uses HarfBuzz for kerning so the layout matches the file.
-`render_previews.py` and `render_small_parts.py` make the images in `images/`
-(they need Node, Playwright and three.js: `cd tools && npm install`).
+Settings at the top of `src/build.py`:
+* `LOGO_DIAMETER`, `LOGO_ROTATION` and `RELIEF_HEIGHT` for the logo.
+* `WEB_THICKNESS` for the strip.
+* `PITCH_CORRECTION` scales the rollers only, as an alternative to the slicer
+  scaling in Calibration.

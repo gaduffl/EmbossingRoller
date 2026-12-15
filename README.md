@@ -97,10 +97,32 @@ on top.
   logos. Paint the seam into one of them (seam painting), or use *Aligned* and
   check the preview. A seam on the logo side would press a line into the labels.
 
-**TPU counter roller.** Use TPU 95A from the external spool (not the AMS) and a
-0.4 mm nozzle: TPU doesn't run well through the 0.2 mm one. Print it standing,
-arrows up, at about 20–30 mm/s. Use 4 walls, so the surface is solid, and 15 %
-gyroid infill.
+**TPU counter roller.** Use **TPU 98A** (of 98A and 85A, start with 98A):
+* It prints with the standard 0.4 mm nozzle. Bambu doesn't recommend the
+  0.2 mm nozzle for any TPU, and for its TPU 85A on the P series it lists only
+  0.6 and 0.8 mm nozzles.
+* The roller is held only by the two square keys. A very soft roller gives way
+  and bends away from the logo roller in the middle, where the logo is, and it
+  is too soft to press the strip around 0.4 mm letters.
+
+Settings in Bambu Studio for the P1S with the 0.4 mm nozzle:
+* Dry the spool first (as the label says; Bambu gives 70 °C for 8 h for its
+  TPU). Feed it from the external spool holder, not the AMS.
+* Preset *Generic TPU* or *Bambu TPU 95A*. Nozzle temperature as on the spool
+  (usually 220–240 °C). Bed 35 °C on the textured PEI plate without glue; on a
+  smooth plate use glue stick so the part comes off.
+* Max volumetric speed 4 mm³/s to start, up to 6 mm³/s if it prints cleanly.
+* Print it standing, arrows up, 0.2 mm layers, **4 walls, 10 % gyroid**, 5 top
+  and bottom layers. Put the seam into a groove, as for the other rollers.
+
+Walls and infill set how hard the roller is as much as the filament does:
+* The knob turns very hard, the lid lifts, or the gold cracks at the letter
+  edges: print it with 3 walls, then with 5 % infill.
+* The logo is too faint: 5 walls, or 20 % infill.
+* The infill pattern shows on the labels: more walls.
+
+Use the TPU 85A only if 98A is still too hard with 3 walls and 5 % infill. It
+needs a 0.6 mm nozzle, the spool above the toolhead, and about 2 mm³/s.
 
 **Embosser parts.** Print them in the orientation of the files, the same way as
 the original. They don't need the fine nozzle: if you have a 0.4 mm nozzle,

@@ -47,7 +47,7 @@ The height is not scaled, so the card slot is still 56 mm tall and takes the
 | File | Qty | Notes |
 |---|---|---|
 | `stl/roller_male_logo.stl` | 1 | Logo roller, raised logo |
-| `stl/roller_female_counter.stl` | 1 | Counter roller, recessed logo |
+| `stl/roller_female_counter.stl` **or** `stl/roller_female_counter_TPU.stl` | 1 | Counter roller: hard (PLA) with recessed logo, or soft (TPU) and plain. See [About the text](#about-the-text) |
 | `stl/makerworld_113.8/body.stl` | 1 | |
 | `stl/makerworld_113.8/lid.stl` | 1 | |
 | `stl/makerworld_113.8/gear1_bottom_dot.stl` | 1 | Bottom, 1 chamfered key corner |
@@ -62,6 +62,31 @@ The height is not scaled, so the card slot is still 56 mm tall and takes the
 * `roller_*_no_text.stl`: the same rollers without the two text lines. Use them
   if the small text doesn't come out cleanly.
 
+## About the text
+
+The counter roller can't have separate letters. The strip is about 0.2 mm
+thick and needs room on both sides of every stroke. The letters are only 0.3 to
+0.5 mm apart, so in the hard counter roller they run together into one pocket
+per text line. The ring and the monogram are big enough to get a proper
+matching recess.
+
+Two counter rollers to choose from:
+
+* **Hard, PLA** (`roller_female_counter.stl`). The ring and the monogram come
+  out crisp. Each letter presses the strip against the floor of the pocket,
+  0.11 mm away, like the bumps of the original pattern rollers do. The text will
+  probably show as a raised band with the letters pressed into it, rather than
+  as separate raised letters.
+* **Soft, TPU** (`roller_female_counter_TPU.stl`). A plain roller, no recesses.
+  The logo roller presses every stroke into it, the letters included. This is
+  how labels are embossed with a single die against a urethane counter roll.
+  Expect separate raised letters, with softer edges on the ring and the
+  monogram than the hard roller gives.
+
+Both fit the same gears. Start with whichever you can print more easily, and
+try the other if the text isn't good enough. If neither gives readable text,
+use the `_no_text` rollers.
+
 ## Print settings (Bambu P1S, 0.2 mm nozzle)
 
 **Rollers.** Print them standing, as exported, with the end that has the arrows
@@ -71,6 +96,11 @@ on top.
 * Seam: each roller has two shallow vertical grooves halfway between the
   logos. Paint the seam into one of them (seam painting), or use *Aligned* and
   check the preview. A seam on the logo side would press a line into the labels.
+
+**TPU counter roller.** Use TPU 95A from the external spool (not the AMS) and a
+0.4 mm nozzle: TPU doesn't run well through the 0.2 mm one. Print it standing,
+arrows up, at about 20–30 mm/s. Use 4 walls, so the surface is solid, and 15 %
+gyroid infill.
 
 **Embosser parts.** Print them in the orientation of the files, the same way as
 the original. They don't need the fine nozzle: if you have a 0.4 mm nozzle,
@@ -105,8 +135,8 @@ The fit was checked in the model (`python3 build.py --orig ... --check`):
 
 ## Embossing
 
-* **Gold labels face the counter roller** (the blue one in the pictures, with the
-  mirrored logo). The liner side faces the logo roller.
+* **Gold labels face the counter roller** (the blue one in the pictures). The
+  liner side faces the logo roller.
 * Let the bottom edge of the liner run on the bottom of the slot. The logo is
   centred on the strip for that (29.15 mm above the bottom of the roller).
 * **First strip:** use a short test piece. Note where the knob's grip points,
@@ -142,7 +172,7 @@ The rollers move exactly 2 labels per turn only if they print at exactly
 | Strip thickness assumed | 0.20 | Label + adhesive + liner |
 | Logo diameter (outer ring) | 42.0 | 2 mm margin to the 46 mm inner edge |
 | Logo relief | 0.60 high | 0.12 mm draft at the base |
-| Counter recess | 0.80 deep | 0.47 mm wider all round. This leaves room for the strip and for about ±0.14 mm of gear backlash. |
+| Counter recess (hard roller) | 0.60 deep | 0.47 mm wider all round, for the strip and about ±0.14 mm of gear backlash. The floor is 0.114 mm from the top of the logo, the same as the gap between the rollers. |
 | Gap between the rollers | 0.114 | The original 0.10 mm, scaled |
 
 Measured from the original files: rollers Ø30 × 60 mm, 12 mm square sockets

@@ -53,7 +53,9 @@ RELIEF_HEIGHT = 0.60      # height of the raised logo on the logo roller
 RELIEF_TAPER = 0.12       # relief is this much wider at its base (draft)
 FEMALE_CLEARANCE = 0.15   # extra gap around the relief in the counter roller, on top of the strip
                           # (covers the gear backlash: about +-0.14 mm at the roller surface)
-FEMALE_EXTRA_DEPTH = 0.20 # counter recess is this much deeper than the relief
+FEMALE_FLOOR_GAP = 0.114  # gap between the top of the relief and the floor of the counter recess.
+                          # Same as the gap between the rollers, like the original pattern rollers
+                          # (0.10 mm there): the strip is pressed at the top of the logo, too.
 
 # ---------------------------------------------------------------- original embosser (measured)
 ORIG_LAND_R = 15.0        # radius of the original pattern rollers
@@ -106,6 +108,7 @@ CENTER = ORIG_CENTER * SCALE_XY
 SOCKET = ORIG_SOCKET * SCALE_XY
 KEY = ORIG_KEY * SCALE_XY
 LAND_GAP = CENTER - 2 * R_LAND
+FEMALE_DEPTH = RELIEF_HEIGHT - LAND_GAP + FEMALE_FLOOR_GAP          # counter recess depth
 LOGO_Z = SLOT_BOTTOM_Z + WEB_WIDTH / 2 - ROLLER_Z0   # logo centre on the roller (strip resting on the slot bottom)
 
 
@@ -222,13 +225,22 @@ def male_roller(include_text=True):
 
 
 def female_roller(include_text=True):
-    """Counter roller: recessed (mirrored) logo, runs on the gold side."""
+    """Counter roller (hard): recessed, mirrored logo, runs on the gold side.
+    The strip needs room on both sides of every stroke, so the small letters
+    run together into one pocket per text line.  The top of each letter still
+    presses the strip against the pocket floor."""
     g = logo_shape(include_text)
     gg = g.buffer(RELIEF_TAPER + WEB_THICKNESS + FEMALE_CLEARANCE, join_style=1, quad_segs=8)
-    depth = RELIEF_HEIGHT + FEMALE_EXTRA_DEPTH
-    recess = both_sides(wrap(gg, R_LAND - depth, R_LAND + 0.6, -1))
+    recess = both_sides(wrap(gg, R_LAND - FEMALE_DEPTH, R_LAND + 0.6, -1))
     return Manifold.batch_boolean([roller_blank(), recess] + keyed_sockets() + [seam_grooves(), arrows()],
                                   OpType.Subtract)
+
+
+def female_roller_tpu():
+    """Counter roller (soft, print in TPU): plain surface.  The logo roller
+    presses every stroke into it, letters included - like the urethane
+    counter rolls used for embossing labels with a single male die."""
+    return Manifold.batch_boolean([roller_blank()] + keyed_sockets() + [seam_grooves(), arrows()], OpType.Subtract)
 
 
 # ============================================================ MakerWorld parts
@@ -362,6 +374,7 @@ def summary():
     print(f"roller axis distance   {CENTER:.3f} mm  (gap between rollers {LAND_GAP:.3f})")
     print(f"socket / key           {SOCKET:.3f} / {KEY:.3f} mm square")
     print(f"logo centre            {LOGO_Z:.2f} mm above the roller bottom")
+    print(f"counter recess         {FEMALE_DEPTH:.3f} mm deep, floor gap {FEMALE_FLOOR_GAP:.3f}")
 
 
 def build_all(orig_dir=None, include_text=True):
@@ -370,6 +383,8 @@ def build_all(orig_dir=None, include_text=True):
     sfx = "" if include_text else "_no_text"
     export(male_roller(include_text), OUT / f"roller_male_logo{sfx}.stl")
     export(female_roller(include_text), OUT / f"roller_female_counter{sfx}.stl")
+    if include_text:
+        export(female_roller_tpu(), OUT / "roller_female_counter_TPU.stl")
     if orig_dir:
         print(f"== MakerWorld parts scaled {SCALE_XY * 100:.2f} % in X/Y")
         for k, m in remix(orig_dir).items():

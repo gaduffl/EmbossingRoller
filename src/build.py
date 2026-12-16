@@ -57,6 +57,22 @@ FEMALE_FLOOR_GAP = 0.114  # gap between the top of the relief and the floor of t
                           # Same as the gap between the rollers, like the original pattern rollers
                           # (0.10 mm there): the strip is pressed at the top of the logo, too.
 
+# ---------------------------------------------------------------- free-running TPU counter roller
+# Measured on the first build (Dec 16): the strip (label + liner) is 0.12 mm,
+# and pushed apart the rollers show a gap of about 0.5 mm.  The gears have
+# 0.23 mm of play on their pins and the keys 0.11 mm in the sockets, on both
+# sides.  A counter roller geared to the logo roller must be the same size as
+# the logo roller, or it runs faster than the strip, so it can't take up that
+# play.  This one turns freely on two PLA hubs on the gear keys, so it can be
+# bigger: it pushes the play out and still presses the strip.
+STRIP_MEASURED = 0.12     # label + liner
+GAP_MEASURED = 0.50       # gap between the rollers when pushed apart by hand
+HUB_R = 11.2              # outer radius of the PLA hub
+HUB_LEN = 10.0            # = length of the gear key
+HUB_CLEAR = 0.20          # radial clearance of the TPU roller on the hub
+FREE_DIAMETERS = (35.4, 35.7, 36.0)   # softer / standard / firmer
+FREE_STANDARD = 35.7
+
 # ---------------------------------------------------------------- original embosser (measured)
 ORIG_LAND_R = 15.0        # radius of the original pattern rollers
 ORIG_CENTER = 30.10       # distance between the two roller axes
@@ -236,11 +252,44 @@ def female_roller(include_text=True):
                                   OpType.Subtract)
 
 
-def female_roller_tpu():
-    """Counter roller (soft, print in TPU): plain surface.  The logo roller
-    presses every stroke into it, letters included - like the urethane
-    counter rolls used for embossing labels with a single male die."""
-    return Manifold.batch_boolean([roller_blank()] + keyed_sockets() + [seam_grooves(), arrows()], OpType.Subtract)
+def free_squeeze(d):
+    """How far the free TPU roller of diameter d presses into the strip between
+    the logos once the play is pushed out.  On the logo it is RELIEF_HEIGHT more."""
+    return d / 2 - R_LAND + STRIP_MEASURED - (GAP_MEASURED + HUB_CLEAR)
+
+
+def tpu_hub():
+    """PLA hub.  It slides onto the key of a gear on the counter roller side,
+    any of the four gears, and the free TPU roller turns on it."""
+    c = 0.4
+    body = revolve([(0, 0), (HUB_R - c, 0), (HUB_R, c), (HUB_R, HUB_LEN - c),
+                    (HUB_R - c, HUB_LEN), (0, HUB_LEN)], 256)
+    h = SOCKET / 2
+
+    def frustum(zs):
+        pts = [(sx * (h + e), sy * (h + e), z) for z, e in zs for sx in (-1, 1) for sy in (-1, 1)]
+        return Manifold.hull_points(np.array(pts))
+
+    m = HUB_LEN / 2
+    hole = union([frustum(((-0.1, 0.4), (0.0, 0.3), (0.3, 0.0), (m + 0.1, 0.0))),
+                  frustum(((m - 0.1, 0.0), (HUB_LEN - 0.3, 0.0), (HUB_LEN, 0.3), (HUB_LEN + 0.1, 0.4)))])
+    return body - hole
+
+
+def free_tpu_roller(d=FREE_STANDARD):
+    """Counter roller, TPU, plain surface, diameter d.  Round bores at both ends:
+    it turns freely on two hubs (tpu_hub), so it rolls with the strip and
+    doesn't care about the gears.  Either end up."""
+    R = d / 2
+    L = ROLLER_LEN - 0.4
+    c = 0.8
+    body = revolve([(0, 0), (R - c, 0), (R, c), (R, L - c), (R - c, L), (0, L)])
+    rb, depth, e = HUB_R + HUB_CLEAR, HUB_LEN + 0.4, 0.6
+    bore = revolve([(0, -0.1), (rb + e + 0.1, -0.1), (rb, e), (rb, depth), (0, depth)])
+    w, dg = 0.6, 0.35   # seam grooves, as on the other rollers
+    g = box(R - dg, R + 1, -w / 2, w / 2, -1, L + 1)
+    return Manifold.batch_boolean([body, bore, bore.mirror((0, 0, 1)).translate((0, 0, L)),
+                                   g.rotate((0, 0, 90)), g.rotate((0, 0, 270))], OpType.Subtract)
 
 
 # ============================================================ MakerWorld parts
@@ -348,6 +397,31 @@ def check(orig_dir: Path, include_text=True, step=2.0):
                       flip(male).translate((0, 0, ROLLER_LEN)).rotate((0, 0, r))) for r in (0, 90, 180, 270)]:
         v = overlap(g1, m.translate((a, 0, ROLLER_Z0)))
         print(f"  {label:36s} -> collides {v:7.2f} mm3 ({'blocked' if v > 1 else 'FITS!'})")
+
+    # free-running TPU counter roller on two hubs, right side (gear 2 / gear 4)
+    print("== free TPU counter roller")
+    b = CENTER / 2
+    hub = tpu_hub()
+    hubs = {"hub bottom": hub.translate((b, 0, ROLLER_Z0)),
+            "hub top": hub.translate((b, 0, ROLLER_Z0 + ROLLER_LEN - HUB_LEN))}
+    for n, h in hubs.items():
+        for k in ("gear2", "gear4", "body", "lid"):
+            v = overlap(h, asm[k])
+            print(f"  {n:10s} x {k:6s} {v:8.4f} mm3")
+    for d in FREE_DIAMETERS:
+        fr = free_tpu_roller(d)
+        print(f"  D {d}: pressed into the strip {free_squeeze(d):.2f} mm between logos, "
+              f"{free_squeeze(d) + RELIEF_HEIGHT:.2f} mm on the logo")
+        f = fr.translate((b, 0, ROLLER_Z0))
+        others = {k: asm[k] for k in ("body", "lid", "gear1", "gear2", "gear3", "gear4")}
+        others.update(hubs)
+        hits = {k: round(overlap(f, m), 4) for k, m in others.items()}
+        print(f"    in place: {'no contact' if not any(hits.values()) else hits}")
+        # pushed away from the logo roller, with its hubs and gears (play up to ~0.8 mm)
+        for shift in (0.4, 0.8):
+            f = fr.translate((b + shift, 0, ROLLER_Z0))
+            hits = {k: round(overlap(f, asm[k]), 4) for k in ("body", "lid")}
+            print(f"    pushed out {shift:.1f} mm: {'no contact with body or lid' if not any(hits.values()) else hits}")
     return bad, worst_g, worst_r
 
 
@@ -384,7 +458,9 @@ def build_all(orig_dir=None, include_text=True):
     export(male_roller(include_text), OUT / f"roller_male_logo{sfx}.stl")
     export(female_roller(include_text), OUT / f"roller_female_counter{sfx}.stl")
     if include_text:
-        export(female_roller_tpu(), OUT / "roller_female_counter_TPU.stl")
+        for d in FREE_DIAMETERS:
+            export(free_tpu_roller(d), OUT / f"roller_counter_TPU_free_D{d:.1f}.stl")
+        export(tpu_hub(), OUT / "tpu_hub.stl")
     if orig_dir:
         print(f"== MakerWorld parts scaled {SCALE_XY * 100:.2f} % in X/Y")
         for k, m in remix(orig_dir).items():

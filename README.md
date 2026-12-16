@@ -6,14 +6,14 @@ roll. Feed the label strip through the card slot, turn the knob, and every
 label gets a raised logo in the middle.
 
 The embosser itself is the original design, scaled to **113.77 % in X and Y**
-(height unchanged). The new parts are the logo roller and a TPU counter roller
-that turns freely on two small PLA hubs.
+(height unchanged). The new parts are the logo roller, a TPU counter roller and
+two PLA bushings the TPU roller turns on.
 
 ![Exploded view](images/assembly_exploded.png)
 
-| Logo roller (raised logo) | TPU counter roller on its two hubs |
+| Logo roller (raised logo) | TPU counter roller on its two bushings (cut open) |
 |---|---|
-| ![logo roller](images/male_roller_logo.png) | ![TPU counter roller](images/tpu_counter_free.png) |
+| ![logo roller](images/male_roller_logo.png) | ![TPU counter roller](images/counter_on_bushings.png) |
 
 ![Rollers at the nip](images/rollers_nip.png)
 
@@ -23,8 +23,9 @@ Base design: [Business Card Embosser – Level up your cards](https://makerworld
 by **Makerspace.Online**, licensed
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 The files in `stl/makerworld_113.8/` are a remix of it: scaled 113.77 % in X/Y,
-and the gear keys have chamfered corners. They are under the same licence:
-keep the credit, share alike, and **do not sell the files or printed embossers**.
+the gear keys have chamfered corners, and `body_bigger_counter_room.stl` has
+more room for the counter roller. They are under the same licence: keep the
+credit, share alike, and **do not sell the files or printed embossers**.
 
 ## Why the embosser is scaled
 
@@ -37,7 +38,7 @@ keep the credit, share alike, and **do not sell the files or printed embossers**
 The labels sit 53.61 mm apart (label 1 to label 10 = 482.5 mm, 9 gaps). For the
 logo to land on every label, the roller circumference must be a whole number of
 labels. At the original size a logo would shift about 6.5 mm on each label. At
-113.77 % the rollers carry exactly two labels per turn.
+113.77 % the logo roller carries exactly two labels per turn.
 
 The height is not scaled, so the card slot is still 56 mm tall and takes the
 54 mm liner.
@@ -47,55 +48,66 @@ The height is not scaled, so the card slot is still 56 mm tall and takes the
 | File | Qty | Notes |
 |---|---|---|
 | `stl/roller_male_logo.stl` | 1 | Logo roller, raised logo |
-| `stl/roller_counter_TPU_free_D35.7.stl` | 1 | Counter roller, **TPU 98A**. D35.4 and D36.0 are a softer and a firmer version, see [Counter roller](#counter-roller) |
-| `stl/tpu_hub.stl` | 2 | PLA. The counter roller turns on them |
+| `stl/roller_counter_TPU_D37.0.stl` | 1 | Counter roller, **TPU 98A**, see [Counter roller](#counter-roller) |
+| `stl/counter_bushing.stl` | 2 | PLA. One on the pin in the floor, one on the peg in the lid. The TPU roller turns on them |
 | `stl/makerworld_113.8/body.stl` | 1 | |
 | `stl/makerworld_113.8/lid.stl` | 1 | |
-| `stl/makerworld_113.8/gear1_bottom_dot.stl` | 1 | Bottom, 1 chamfered key corner |
-| `stl/makerworld_113.8/gear2_bottom_stripe.stl` | 1 | Bottom, 1 chamfered key corner |
-| `stl/makerworld_113.8/gear3_top_dot.stl` | 1 | Top, 2 chamfered key corners |
-| `stl/makerworld_113.8/gear4_top_knob.stl` | 1 | Top, 2 chamfered key corners, takes the knob |
+| `stl/makerworld_113.8/gear2_bottom_stripe.stl` | 1 | Under the logo roller |
+| `stl/makerworld_113.8/gear4_top_knob.stl` | 1 | On top of the logo roller, takes the knob |
 | `stl/makerworld_113.8/knob.stl` or `extended_handle.stl` | 1 | |
 
+**Bigger TPU roller (option B):** print `stl/roller_counter_TPU_D39.0_bigger_body.stl`
+and `stl/makerworld_113.8/body_bigger_counter_room.stl` instead of the D37.0
+roller and `body.stl`. The Ø39 roller doesn't fit the normal body.
+
+Not needed any more: `gear1_bottom_dot.stl` and `gear3_top_dot.stl` (the
+bushings take their place).
+
 * All files are already at the right size. **Do not scale them again** in the slicer.
-* Use these gears, not the original ones scaled: the logo rollers only fit
+* Use these gears, not the original ones scaled: the logo roller only fits
   the chamfered keys.
 * `roller_male_logo_no_text.stl`: the logo roller without the two text lines.
   Use it if the small text doesn't come out cleanly.
 
 ## Counter roller
 
-Measured on the first build: the strip (label and liner) is **0.12 mm** thick,
-and when the two rollers are pushed apart there is a gap of about **0.5 mm**
-between them. That is the play of the original design: each gear has 0.23 mm
-of play on its pin and each key 0.11 mm in its socket, on both rollers.
+Measured on the first builds: the strip (label and liner) is **0.12 mm** thick,
+and the rollers could be pushed about **0.5 mm** apart. That is the play of the
+original design: each gear has 0.23 mm of play on its pin and each key 0.11 mm
+in its socket.
 
-A counter roller that is driven by the gears has to be exactly as big as the
-logo roller. If it is bigger, it runs faster than the strip and the logo drifts
-along the labels. So it can't take up the play, and the strip passes without
-pressure. That is why the first TPU roller pressed nothing.
+* A counter roller driven by the gears has to be exactly as big as the logo
+  roller, or it runs faster than the strip and the logo drifts along the
+  labels. So it can't take up the play: the first TPU roller pressed nothing.
+* The second version turned freely on two hubs on the gear keys, up to Ø36.
+  It still pressed far too little: its axis had the play of the gear on the
+  pin, of the hub on the key and of the roller on the hub. And Ø36 is about
+  as big as the body allows (the room around each roller is about Ø38).
 
-The **free counter roller** isn't driven by the gears. It turns freely on two
-PLA hubs that sit on the gear keys, so it rolls with the strip, and the logo
-roller alone sets how fast the strip moves. That lets it be bigger than the
-logo roller: it pushes the play out and still presses on the strip.
+**Now** the TPU roller turns on two PLA **bushings** that sit straight on the
+pin in the floor and on the peg in the lid, with tight bores (0.08 mm). Gears
+1 and 3 are gone, the gears don't mesh any more, and the logo roller moves to
+the knob side: the knob turns it through gear 4, and the TPU roller rolls
+along with the strip. That takes about a third of the play out, and the
+bushings hold the TPU roller in the middle of its room, so it can be bigger.
 
-| File | Diameter | Presses into the strip, between the logos / on the logo |
-|---|---|---|
-| `roller_counter_TPU_free_D35.4.stl` | 35.4 mm | 0.06 / 0.66 mm (softer) |
-| `roller_counter_TPU_free_D35.7.stl` | **35.7 mm** | 0.21 / 0.81 mm (start with this one) |
-| `roller_counter_TPU_free_D36.0.stl` | 36.0 mm | 0.36 / 0.96 mm (firmer) |
+| Option | TPU roller | Body | Presses into the strip, between the logos / on the logo |
+|---|---|---|---|
+| **A** | `roller_counter_TPU_D37.0.stl`, Ø37.0 | normal `body.stl` | 0.9–1.1 mm / 1.5–1.7 mm |
+| **B** | `roller_counter_TPU_D39.0_bigger_body.stl`, Ø39.0 | `body_bigger_counter_room.stl` | 1.9–2.1 mm / 2.5–2.7 mm |
 
-The pressing depths assume the 0.5 mm gap you measured. Print the 35.7 first;
-[Print settings](#print-settings-bambu-p1s-02-mm-nozzle) says when to switch.
+The lower number counts all the play of the design, the higher one the smaller
+play you measured. The Ø36 hub version pressed about 0.1–0.4 mm. In the model
+the TPU roller overlaps the logo roller by 1.32 mm (A) or 2.32 mm (B): that is
+the squeeze.
 
-The logo roller presses every stroke into the TPU, the letters included. This is
-how labels are embossed with a single die against a urethane counter roll.
+`body_bigger_counter_room.stl` is the normal body with the room on the TPU
+side widened from about Ø38 to Ø41.0, between 12.8 and 73 mm height. The wall there
+gets thinner, 1.8 mm instead of 3.2 mm. Everything else is unchanged.
+
+The logo roller presses every stroke into the TPU, the letters included. This
+is how labels are embossed with a single die against a urethane counter roll.
 Expect raised letters with soft edges.
-
-The hard PLA counter roller with the recessed logo (`roller_female_counter.stl`)
-doesn't work in this frame with a 0.12 mm strip: with 0.5 mm of play, only
-about 0.1 mm of the 0.6 mm logo reaches into its recess.
 
 ## Print settings (Bambu P1S, 0.2 mm nozzle)
 
@@ -116,20 +128,22 @@ lists only 0.6 and 0.8 mm nozzles.
   (usually 220–240 °C). Bed 35 °C on the textured PEI plate without glue; on a
   smooth plate use glue stick so the part comes off.
 * Max volumetric speed 4 mm³/s to start, up to 6 mm³/s if it prints cleanly.
-* Print it standing, either end up, 0.2 mm layers, **4 walls, 15 % gyroid**,
-  5 top and bottom layers. Put the seam into one of the two grooves.
-* Measure the print with calipers. If it is 0.1 mm or more under its size,
-  print the next bigger one.
+* Print it standing, either end up, 0.2 mm layers, **3 walls, 10 % gyroid**,
+  5 top and bottom layers. That is softer than before (4 walls, 15 %). Put the
+  seam into one of the two grooves.
+* Measure the print with calipers. It should be within 0.2 mm of its size.
 
-Then adjust it on the first strips:
-* The strip slips, or the logo is too faint: D36.0, or 20 % infill.
+Then adjust the softness on the first strips:
+* The logo is too faint, or the strip slips: 4 walls and 15 % gyroid. If that
+  is still too little, option B.
 * The knob turns very hard, the lid lifts, or the gold cracks at the letter
-  edges: D35.4, or 10 % infill.
-* The infill pattern shows on the labels: 5 walls.
+  edges: 2 walls and 8 % gyroid.
+* The infill pattern shows on the labels: one more wall.
 
-**Hubs** (2×). PLA, standing, 0.2 mm layers, 4 walls, 40 % infill, any nozzle.
-They have to slide onto the gear keys without force and turn in the TPU roller
-with a little play.
+**Bushings** (2×). PLA, as exported (wide end down), 0.2 mm layers, 4 walls,
+40 % infill, no supports, any nozzle.
+* They have to go onto the pin and the peg snugly, without wobble. If one
+  doesn't go on, sand the bore lightly. Don't force it, or it cracks.
 
 **Embosser parts.** Print them in the orientation of the files, the same way as
 the original. They don't need the fine nozzle: if you have a 0.4 mm nozzle,
@@ -140,36 +154,48 @@ say.
 
 ![Keyed gears and sockets](images/keyed_gears_and_sockets.png)
 
-1. Put **gear 1** (dot) and **gear 2** (stripe) on the two pins in the floor,
-   keys up. Mesh them so the dot and the stripe on their undersides face each
-   other, as in the original instructions.
-2. Slide the **logo roller** onto one bottom gear. The end with the **arrows
-   goes up**. It fits its gear only one way: the filled corner in the socket
-   has to meet the chamfered corner of the key. Upside down it doesn't fit at
-   all.
-3. Slide a **hub** onto the key of the other bottom gear. Grease the outside of
-   both hubs, with the same grease as the gears.
-4. Put the **TPU roller** over that hub, either end up, and push the second hub
-   into its top end. The TPU roller presses against the logo roller: that is
-   intended.
-5. Put **gear 4** (knob) and **gear 3** (dot) on top, keys down: one key goes
-   into the logo roller, the other into the top hub. The knob can go on either
-   side.
-6. Lid on, knob in, as in the original.
-7. Turn the knob a few times without a strip. The TPU roller should roll along
-   with the logo roller.
+The logo roller goes on the side of the knob (gear 2 below, gear 4 above). The
+TPU roller goes on the other side, under the peg of the lid. If you built the
+earlier version: the two rollers swap sides.
 
-The fit was checked in the model (`python3 build.py --orig ... --check`):
-* No parts overlap in the assembly.
-* Gears and rollers turn without touching, checked in 2° steps.
-* The logo roller is blocked in the 3 wrong turns and upside down in all 4.
-* The hubs fit all four gear keys. The TPU roller (all three sizes) touches
-  nothing but the logo roller, also when it is pushed 0.8 mm away from it.
+1. Put **gear 2** (stripe) on the pin in the floor on the knob side (the pin
+   under the knob hole of the lid), key up. Gears 1 and 3 aren't used.
+2. Put a **bushing**, wide end down, on the other pin in the floor. It sits on
+   the pin without wobble.
+3. Slide the **logo roller** onto gear 2. The end with the **arrows goes up**.
+   It fits its gear only one way: the filled corner in the socket has to meet
+   the chamfered corner of the key. Upside down it doesn't fit at all.
+4. Turn the logo roller so its arrows point sideways, not at the bushing (so
+   no logo faces the TPU roller).
+5. Grease the narrow part of the bushing, with the same grease as the gears.
+   Push the **TPU roller** down over it, either end up. On the last centimetre
+   it rubs hard on the logo roller: push it all the way down. That pressure is
+   intended.
+6. Grease the narrow part of the second **bushing** and push it, narrow end
+   first, into the top of the TPU roller.
+7. Put **gear 4** (knob) on top of the logo roller, key down.
+8. Lid on: its peg goes into the top bushing, the knob hole over gear 4. Knob
+   in, as in the original.
+9. Turn the knob a few times without a strip. The TPU roller should roll along.
+
+**Option B:** with `body_bigger_counter_room.stl`, the TPU roller has to go into
+the wider room (the side with the thinner wall). The logo roller goes on the
+other side as above.
+
+The fit was checked in the model (`python3 build.py --orig ... --check`), for
+option A and option B:
+* No parts overlap, except the TPU roller and the logo roller (the squeeze).
+* The logo roller and its gears turn without touching the bushings, the body,
+  the lid or the ends of the TPU roller, checked in 5° steps.
+* The logo roller is blocked on gear 2 in the 3 wrong turns and upside down in
+  all 4.
+* The TPU roller touches nothing but the logo roller, also when it is pushed
+  0.4 mm away from it or 0.5 mm sideways.
 
 ## Embossing
 
-* **Gold labels face the TPU counter roller** (the green one in the pictures).
-  The liner side faces the logo roller.
+* **Gold labels face the TPU roller** (green in the pictures), on the side
+  away from the knob. The liner side faces the logo roller.
 * Let the bottom edge of the liner run on the bottom of the slot. The logo is
   centred on the strip for that (29.15 mm above the bottom of the roller).
 * **First strip:** use a short test piece. Note where the knob's grip points,
@@ -186,7 +212,7 @@ The fit was checked in the model (`python3 build.py --orig ... --check`):
 
 The logo roller moves the strip exactly 2 labels per turn only if it prints at
 exactly 34.13 mm. A 0.1 mm error shifts the logo by about 0.16 mm per label.
-The size of the free TPU roller doesn't matter for this.
+The size of the TPU roller doesn't matter for this.
 
 1. Run 21 labels.
 2. Measure from the 1st to the 21st **label** centre (L_label) and from the
@@ -204,16 +230,19 @@ The size of the free TPU roller doesn't matter for this.
 | Label inner diameter (base of teeth) | 46.0 | |
 | Liner width | 54.0 | |
 | Strip thickness (measured) | 0.12 | Label + adhesive + liner |
-| Gap between the rollers pushed apart (measured) | about 0.5 | Play of gears and keys |
-| TPU counter roller | Ø35.7 | Ø35.4 / Ø36.0 for softer / firmer. Bores Ø22.8 for the Ø22.4 hubs |
+| Gap between the rollers pushed apart (measured, earlier version) | about 0.5 | Play of gears and keys |
+| Logo roller | Ø34.13 | 2 labels per turn |
 | Logo diameter (outer ring) | 42.0 | 2 mm margin to the 46 mm inner edge |
 | Logo relief | 0.60 high | 0.12 mm draft at the base |
-| Counter recess (hard roller, not used) | 0.60 deep | 0.47 mm wider all round, for the strip and about ±0.14 mm of gear backlash. The floor is 0.114 mm from the top of the logo, the same as the gap between the rollers. |
-| Gap between the rollers (design) | 0.114 | The original 0.10 mm, scaled |
+| Roller axes | 34.24 apart | |
+| TPU roller | Ø37.0 (A) / Ø39.0 (B) × 59.4 | Bores Ø22.7 × 10.4 at both ends |
+| Bushing | Ø26 base × 10.2, journal Ø22.4 × 10 | Bore Ø15.63 for the Ø15.47 pin and peg |
+| Room for the TPU roller | about Ø38 (body) / Ø41.0 (bigger body) | |
 
 Measured from the original files: rollers Ø30 × 60 mm, 12 mm square sockets
 11 mm deep, gears with 24 teeth (module 1.24), roller axes 30.10 mm apart,
-card slot from 15.15 mm to 71.1 mm above the floor of the body.
+pins and pegs Ø13.6, card slot from 15.15 mm to 71.1 mm above the floor of the
+body.
 
 ## Rebuilding
 
@@ -222,10 +251,10 @@ and `uharfbuzz`. The logo text uses Liberation Sans, which has Arial's metrics.
 
 ```sh
 cd src
-python3 build.py                               # logo rollers only
+python3 build.py                               # logo roller, TPU rollers, bushings
 python3 build.py --orig "path/to/original STLs" # + scaled embosser parts
 python3 build.py --orig "path/to/original STLs" --check
-python3 build.py --no-text                     # rollers without the text lines
+python3 build.py --no-text                     # logo roller without the text lines
 python3 render_previews.py --orig "path/to/original STLs"   # images (needs tools/: npm install)
 ```
 
@@ -233,7 +262,7 @@ The original STLs come from the MakerWorld download, unzipped.
 
 Settings at the top of `src/build.py`:
 * `LOGO_DIAMETER`, `LOGO_ROTATION` and `RELIEF_HEIGHT` for the logo.
-* `STRIP_MEASURED`, `GAP_MEASURED` and `FREE_DIAMETERS` for the TPU counter
-  roller. `WEB_THICKNESS` is only used for the hard counter roller.
-* `PITCH_CORRECTION` scales the rollers only, as an alternative to the slicer
-  scaling in Calibration.
+* `COUNTER_D`, `BIG_COUNTER_D` and `BIG_CAVITY_R` for the TPU roller and the
+  bigger body; `BUSH_FIT` and `JOURNAL_CLEAR` for the bushing fits.
+* `PITCH_CORRECTION` scales the logo roller only, as an alternative to the
+  slicer scaling in Calibration.

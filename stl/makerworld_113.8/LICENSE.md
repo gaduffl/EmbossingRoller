@@ -11,6 +11,8 @@ Changes:
   exactly two 53.61 mm labels per turn
 - gear keys: one corner chamfered on gears 1 and 2, two opposite corners on
   gears 3 and 4, so the logo rollers fit only the right way round
+- body_bigger_counter_room.stl: the body with the room on one side widened
+  from about 38 to 41 mm, for a 39 mm counter roller
 
 This remix is shared under the same licence. Do not sell these files or printed
 products made from them.

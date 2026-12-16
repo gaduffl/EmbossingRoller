@@ -1,0 +1,8 @@
+{
+  "name": "embossing-roller-render",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}
